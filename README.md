@@ -21,7 +21,7 @@ Plays a gentle sound when you speak too loudly. Made for people who wear headpho
 ## Features
 
 - **An alert that does not startle.** Two soft notes play when your voice passes the limit, with at least 3 seconds between alerts.
-- **Your own sound.** Pick any MP3, M4A, AAC, FLAC, WAV or OGG file. Lodab makes it about as loud as the default sound and plays up to 10 seconds of it.
+- **Your own sound.** Pick any MP3, M4A, AAC, FLAC, WAV or WMA file. Lodab makes it about as loud as the default sound and plays up to 10 seconds of it.
 - **See your level live.** The bar turns red past the limit, and a gray mark shows your recent peak, so the right limit is easy to find.
 - **Choose the devices.** Pick the microphone to listen to and where the alert plays, or follow the Windows defaults.
 - **Stays out of the way.** Close the window and it keeps listening from the system tray, using almost no CPU and about 3 MB of memory.
@@ -55,10 +55,10 @@ Settings are kept in `%APPDATA%\Lodab`. To remove Lodab, exit it and delete that
 
 | State | CPU (one core) | CPU (whole PC) | Private memory | Working set |
 | --- | ---: | ---: | ---: | ---: |
-| Window open | 3.94% | 0.98% | 103.9 MB | 112.7 MB |
-| In the tray | 0.35% | 0.09% | 3.1 MB | 15.4 MB |
+| Window open | 3.41% | 0.85% | 53.6 MB | 60.0 MB |
+| In the tray | 0.45% | 0.11% | 3.1 MB | 15.4 MB |
 
-Version 1.1.0, measured over 10 seconds in each state on an Intel Core i5-2400 with Windows 10. With the window open, most of the memory belongs to the graphics driver, and went from 52 to 104 MB between runs. Results vary with the PC. To measure yours, exit Lodab and use PowerShell 7:
+Version 1.2.0, measured over 10 seconds in each state on an Intel Core i5-2400 with Windows 10. With the window open, most of the memory belongs to the graphics driver, and went from 52 to 104 MB between runs. Results vary with the PC. To measure yours, exit Lodab and use PowerShell 7:
 
 ```powershell
 cargo build --release
@@ -80,4 +80,4 @@ The program is created at `target\release\lodab.exe`. To add a language, edit [`
 
 ## License
 
-[MIT](LICENSE): use, change, share and sell it freely, keeping the copyright notice. Audio files are read by [Symphonia](https://github.com/pdeljanov/Symphonia), under the MPL-2.0.
+[MIT](LICENSE): use, change, share and sell it freely, keeping the copyright notice.

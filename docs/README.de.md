@@ -21,7 +21,7 @@ Spielt einen sanften Ton, wenn du zu laut sprichst. Für alle, die Kopfhörer tr
 ## Funktionen
 
 - **Ein Hinweis, der nicht erschreckt.** Zwei sanfte Töne erklingen, wenn deine Stimme die Grenze überschreitet, mit mindestens 3 Sekunden Abstand.
-- **Dein eigener Ton.** Wähle eine beliebige MP3-, M4A-, AAC-, FLAC-, WAV- oder OGG-Datei. Lodab macht sie etwa so laut wie den Standardton und spielt bis zu 10 Sekunden davon.
+- **Dein eigener Ton.** Wähle eine beliebige MP3-, M4A-, AAC-, FLAC-, WAV- oder WMA-Datei. Lodab macht sie etwa so laut wie den Standardton und spielt bis zu 10 Sekunden davon.
 - **Dein Pegel live.** Der Balken wird über der Grenze rot, und eine graue Markierung zeigt deinen letzten Spitzenwert. So findest du leicht die richtige Grenze.
 - **Geräte frei wählbar.** Bestimme, welches Mikrofon gemessen wird und wo der Hinweis erklingt, oder folge den Windows-Standards.
 - **Bleibt im Hintergrund.** Schließe das Fenster, und Lodab misst im Infobereich weiter, fast ohne CPU-Last und mit etwa 3 MB Speicher.
@@ -55,10 +55,10 @@ Die Einstellungen liegen in `%APPDATA%\Lodab`. Um Lodab zu entfernen, beende es 
 
 | Zustand | CPU (ein Kern) | CPU (ganzer PC) | Privater Speicher | Arbeitssatz |
 | --- | ---: | ---: | ---: | ---: |
-| Fenster offen | 3,94% | 0,98% | 103,9 MB | 112,7 MB |
-| Im Infobereich | 0,35% | 0,09% | 3,1 MB | 15,4 MB |
+| Fenster offen | 3,41% | 0,85% | 53,6 MB | 60,0 MB |
+| Im Infobereich | 0,45% | 0,11% | 3,1 MB | 15,4 MB |
 
-Version 1.1.0, je Zustand 10 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Bei offenem Fenster gehört der größte Teil des Speichers dem Grafiktreiber und lag je nach Durchlauf zwischen 52 und 104 MB. Die Werte hängen vom PC ab. Um selbst zu messen, beende Lodab und verwende PowerShell 7:
+Version 1.2.0, je Zustand 10 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Bei offenem Fenster gehört der größte Teil des Speichers dem Grafiktreiber und lag je nach Durchlauf zwischen 52 und 104 MB. Die Werte hängen vom PC ab. Um selbst zu messen, beende Lodab und verwende PowerShell 7:
 
 ```powershell
 cargo build --release
@@ -80,4 +80,4 @@ Das Programm entsteht unter `target\release\lodab.exe`. Um eine Sprache hinzuzuf
 
 ## Lizenz
 
-[MIT](../LICENSE): frei nutzen, ändern, weitergeben und verkaufen, solange der Copyright-Hinweis erhalten bleibt. Audiodateien liest [Symphonia](https://github.com/pdeljanov/Symphonia), lizenziert unter der MPL-2.0.
+[MIT](../LICENSE): frei nutzen, ändern, weitergeben und verkaufen, solange der Copyright-Hinweis erhalten bleibt.

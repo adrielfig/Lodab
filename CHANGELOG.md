@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Audio files are now read by Windows itself, without Symphonia. The program went from 9.4 to 7.7 MB.
+- WMA files can be used as the alert. OGG files no longer can: if yours is one, convert it or pick another.
+- The "N" editions of Windows need the Media Feature Pack from Microsoft to use your own sound.
+
 ## 1.1.0
 
 Lydab is now called Lodab.

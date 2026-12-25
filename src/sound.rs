@@ -1,11 +1,13 @@
-use std::{error::Error, fs::File, io::Cursor, path::Path};
-use symphonia::core::{
-    errors::Error as DecodeError,
-    formats::{TrackType, probe::Hint},
-    io::{MediaSource, MediaSourceStream},
+use std::path::Path;
+use windows::{
+    Win32::{
+        Media::MediaFoundation::*,
+        System::Com::{COINIT_MULTITHREADED, CoInitializeEx},
+    },
+    core::{Error, HSTRING, Result},
 };
 
-pub const EXTENSIONS: [&str; 6] = ["mp3", "wav", "flac", "ogg", "m4a", "aac"];
+pub const EXTENSIONS: [&str; 6] = ["mp3", "m4a", "aac", "flac", "wav", "wma"];
 
 /// Longer files are cut here: this is an alert, not a song.
 const MAX_SECONDS: f32 = 10.0;
@@ -16,17 +18,28 @@ pub struct Sound {
 }
 
 pub fn chime() -> Sound {
-    decode(Box::new(Cursor::new(include_bytes!("../assets/chime.wav"))), "wav").unwrap()
+    // After a header of 44 bytes come samples of 16 bits, in mono.
+    let samples = include_bytes!("../assets/chime.wav")[44..]
+        .chunks(2)
+        .map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0)
+        .collect();
+    Sound { rate: 48_000, samples }
 }
 
 /// Reads a file and makes it as loud as the chime, so that no sound startles.
-pub fn load(path: &Path) -> Result<Sound, Box<dyn Error>> {
-    let extension = path.extension().unwrap_or_default().to_string_lossy();
-    let mut sound = decode(Box::new(File::open(path)?), &extension)?;
+pub fn load(path: &Path) -> Result<Sound> {
+    // Media Foundation is only kept while it is needed, because it uses some memory.
+    let mut sound = unsafe {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        MFStartup(MF_VERSION, MFSTARTUP_FULL)?;
+        let sound = decode(path);
+        MFShutdown()?;
+        sound?
+    };
 
     let loudness = sound.loudness();
     if loudness < 1e-4 {
-        return Err("silent file".into());
+        return Err(Error::new(MF_E_INVALID_STREAM_DATA, "silent file"));
     }
     let peak = sound.samples.iter().fold(0f32, |peak, s| peak.max(s.abs()));
     let gain = (chime().loudness() / loudness).min(1.0 / peak);
@@ -64,50 +77,48 @@ impl Sound {
     }
 }
 
-fn decode(source: Box<dyn MediaSource>, extension: &str) -> Result<Sound, Box<dyn Error>> {
-    let mut hint = Hint::new();
-    hint.with_extension(extension);
-    let stream = MediaSourceStream::new(source, Default::default());
-    let mut format = symphonia::default::get_probe().probe(
-        &hint,
-        stream,
-        Default::default(),
-        Default::default(),
-    )?;
-    let track = format.default_track(TrackType::Audio).ok_or("no audio")?;
-    let track_id = track.id;
-    let codec = track.codec_params.as_ref().and_then(|p| p.audio()).ok_or("no audio")?;
-    let mut decoder =
-        symphonia::default::get_codecs().make_audio_decoder(codec, &Default::default())?;
+unsafe fn decode(path: &Path) -> Result<Sound> {
+    let stream = MF_SOURCE_READER_FIRST_AUDIO_STREAM.0 as u32;
+    let mut samples = Vec::new();
+    unsafe {
+        // Opened as a stream, because names with "#" or "%" are misread as addresses.
+        let file = MFCreateFile(
+            MF_ACCESSMODE_READ,
+            MF_OPENMODE_FAIL_IF_NOT_EXIST,
+            MF_FILEFLAGS_NONE,
+            &HSTRING::from(path.as_os_str()),
+        )?;
+        let reader = MFCreateSourceReaderFromByteStream(&file, None)?;
+        let format = MFCreateMediaType()?;
+        format.SetGUID(&MF_MT_MAJOR_TYPE, &MFMediaType_Audio)?;
+        format.SetGUID(&MF_MT_SUBTYPE, &MFAudioFormat_Float)?;
+        reader.SetCurrentMediaType(stream, None, &format)?;
+        let format = reader.GetCurrentMediaType(stream)?;
+        let rate = format.GetUINT32(&MF_MT_AUDIO_SAMPLES_PER_SECOND)?;
+        let channels = format.GetUINT32(&MF_MT_AUDIO_NUM_CHANNELS)? as usize;
 
-    let mut sound = Sound { rate: 0, samples: Vec::new() };
-    let mut interleaved: Vec<f32> = Vec::new();
-    while sound.rate == 0 || sound.seconds() < MAX_SECONDS {
-        let packet = match format.next_packet() {
-            Ok(Some(packet)) => packet,
-            Ok(None) | Err(DecodeError::IoError(_)) => break,
-            Err(e) => return Err(e.into()),
-        };
-        if packet.track_id != track_id {
-            continue;
+        let wanted = (rate as f32 * MAX_SECONDS) as usize;
+        while samples.len() < wanted {
+            let mut flags = 0;
+            let mut sample = None;
+            reader.ReadSample(stream, 0, None, Some(&mut flags), None, Some(&mut sample))?;
+            if let Some(sample) = sample {
+                let buffer = sample.ConvertToContiguousBuffer()?;
+                let mut data = std::ptr::null_mut();
+                let mut bytes = 0;
+                buffer.Lock(&mut data, None, Some(&mut bytes))?;
+                let values = std::slice::from_raw_parts(data as *const f32, bytes as usize / 4);
+                let mono = values.chunks(channels).map(|c| c.iter().sum::<f32>() / channels as f32);
+                samples.extend(mono);
+                buffer.Unlock()?;
+            }
+            if flags & MF_SOURCE_READERF_ENDOFSTREAM.0 as u32 != 0 {
+                break;
+            }
         }
-        let audio = match decoder.decode(&packet) {
-            Ok(audio) => audio,
-            Err(DecodeError::DecodeError(_)) => continue, // damaged piece: skip it
-            Err(e) => return Err(e.into()),
-        };
-        sound.rate = audio.spec().rate();
-        let channels = audio.spec().channels().count();
-        interleaved.resize(audio.samples_interleaved(), 0.0);
-        audio.copy_to_slice_interleaved(&mut interleaved);
-        let mono = interleaved.chunks(channels).map(|f| f.iter().sum::<f32>() / channels as f32);
-        sound.samples.extend(mono);
+        samples.truncate(wanted);
+        Ok(Sound { rate, samples })
     }
-    if sound.samples.is_empty() {
-        return Err("no audio".into());
-    }
-    sound.samples.truncate((sound.rate as f32 * MAX_SECONDS) as usize);
-    Ok(sound)
 }
 
 #[cfg(test)]
@@ -115,11 +126,7 @@ mod tests {
     use super::*;
 
     /// Loads a WAV file made of the given samples.
-    fn load_wav(
-        name: &str,
-        rate: u32,
-        samples: impl Iterator<Item = f32>,
-    ) -> Result<Sound, String> {
+    fn load_wav(name: &str, rate: u32, samples: impl Iterator<Item = f32>) -> Result<Sound> {
         let data: Vec<u8> = samples.flat_map(|s| ((s * 32767.0) as i16).to_le_bytes()).collect();
         let mut wav = b"RIFF\0\0\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0".to_vec();
         wav[4..8].copy_from_slice(&(36 + data.len() as u32).to_le_bytes());
@@ -131,7 +138,7 @@ mod tests {
 
         let path = std::env::temp_dir().join(format!("lodab-test-{name}.wav"));
         std::fs::write(&path, wav).unwrap();
-        let sound = load(&path).map_err(|e| e.to_string());
+        let sound = load(&path);
         std::fs::remove_file(path).unwrap();
         sound
     }

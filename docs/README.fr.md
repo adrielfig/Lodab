@@ -21,7 +21,7 @@ Joue un son doux quand vous parlez trop fort. Pour celles et ceux qui portent un
 ## Fonctionnalités
 
 - **Une alerte qui ne fait pas sursauter.** Deux notes douces retentissent quand votre voix dépasse la limite, avec au moins 3 secondes entre deux alertes.
-- **Votre propre son.** Choisissez un fichier MP3, M4A, AAC, FLAC, WAV ou OGG. Lodab ajuste son volume à celui du son par défaut et en joue jusqu’à 10 secondes.
+- **Votre propre son.** Choisissez un fichier MP3, M4A, AAC, FLAC, WAV ou WMA. Lodab ajuste son volume à celui du son par défaut et en joue jusqu’à 10 secondes.
 - **Votre niveau en direct.** La barre devient rouge au-delà de la limite et un repère gris indique votre pic récent : la bonne limite est facile à trouver.
 - **Choisissez les appareils.** Sélectionnez le microphone à écouter et la sortie de l’alerte, ou suivez les choix par défaut de Windows.
 - **Discret.** Fermez la fenêtre : il continue d’écouter depuis la zone de notification, presque sans utiliser le processeur et avec environ 3 Mo de mémoire.
@@ -55,10 +55,10 @@ Les réglages se trouvent dans `%APPDATA%\Lodab`. Pour supprimer Lodab, quittez-
 
 | État | CPU (un cœur) | CPU (tout le PC) | Mémoire privée | Plage de travail |
 | --- | ---: | ---: | ---: | ---: |
-| Fenêtre ouverte | 3,94% | 0,98% | 103,9 MB | 112,7 MB |
-| Zone de notification | 0,35% | 0,09% | 3,1 MB | 15,4 MB |
+| Fenêtre ouverte | 3,41% | 0,85% | 53,6 MB | 60,0 MB |
+| Zone de notification | 0,45% | 0,11% | 3,1 MB | 15,4 MB |
 
-Version 1.1.0, mesurée pendant 10 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Fenêtre ouverte, l’essentiel de la mémoire revient au pilote graphique et a varié de 52 à 104 Mo d’une mesure à l’autre. Les résultats varient selon le PC. Pour mesurer chez vous, quittez Lodab et utilisez PowerShell 7 :
+Version 1.2.0, mesurée pendant 10 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Fenêtre ouverte, l’essentiel de la mémoire revient au pilote graphique et a varié de 52 à 104 Mo d’une mesure à l’autre. Les résultats varient selon le PC. Pour mesurer chez vous, quittez Lodab et utilisez PowerShell 7 :
 
 ```powershell
 cargo build --release
@@ -80,4 +80,4 @@ Le programme est créé dans `target\release\lodab.exe`. Pour ajouter une langue
 
 ## Licence
 
-[MIT](../LICENSE) : utilisez-le, modifiez-le, partagez-le et vendez-le librement, en conservant la mention de copyright. Les fichiers audio sont lus par [Symphonia](https://github.com/pdeljanov/Symphonia), sous licence MPL-2.0.
+[MIT](../LICENSE) : utilisez-le, modifiez-le, partagez-le et vendez-le librement, en conservant la mention de copyright.

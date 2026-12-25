@@ -21,7 +21,7 @@ Toca um som suave quando você fala alto demais. Feito para quem usa fone de ouv
 ## Recursos
 
 - **Um aviso que não assusta.** Duas notas suaves tocam quando sua voz passa do limite, com pelo menos 3 segundos entre um aviso e outro.
-- **Seu próprio som.** Escolha qualquer arquivo MP3, M4A, AAC, FLAC, WAV ou OGG. O Lodab o deixa com volume parecido com o do som padrão e toca até 10 segundos dele.
+- **Seu próprio som.** Escolha qualquer arquivo MP3, M4A, AAC, FLAC, WAV ou WMA. O Lodab o deixa com volume parecido com o do som padrão e toca até 10 segundos dele.
 - **Seu nível ao vivo.** A barra fica vermelha acima do limite e um risco cinza mostra seu pico recente, então é fácil achar o limite certo.
 - **Escolha os dispositivos.** Defina qual microfone ouvir e onde o aviso toca, ou siga os padrões do Windows.
 - **Não atrapalha.** Feche a janela e ele continua ouvindo pela bandeja do sistema, quase sem usar a CPU e com cerca de 3 MB de memória.
@@ -55,10 +55,10 @@ As configurações ficam em `%APPDATA%\Lodab`. Para remover o Lodab, saia dele e
 
 | Estado | CPU (um núcleo) | CPU (PC inteiro) | Memória privada | Memória em uso |
 | --- | ---: | ---: | ---: | ---: |
-| Janela aberta | 3,94% | 0,98% | 103,9 MB | 112,7 MB |
-| Na bandeja | 0,35% | 0,09% | 3,1 MB | 15,4 MB |
+| Janela aberta | 3,41% | 0,85% | 53,6 MB | 60,0 MB |
+| Na bandeja | 0,45% | 0,11% | 3,1 MB | 15,4 MB |
 
-Versão 1.1.0, medida por 10 segundos em cada estado em um Intel Core i5-2400 com Windows 10. Com a janela aberta, a maior parte da memória é do driver de vídeo e variou de 52 a 104 MB entre as medições. Os resultados variam com o PC. Para medir no seu, saia do Lodab e use o PowerShell 7:
+Versão 1.2.0, medida por 10 segundos em cada estado em um Intel Core i5-2400 com Windows 10. Com a janela aberta, a maior parte da memória é do driver de vídeo e variou de 52 a 104 MB entre as medições. Os resultados variam com o PC. Para medir no seu, saia do Lodab e use o PowerShell 7:
 
 ```powershell
 cargo build --release
@@ -80,4 +80,4 @@ O programa é criado em `target\release\lodab.exe`. Para adicionar um idioma, ed
 
 ## Licença
 
-[MIT](../LICENSE): use, modifique, compartilhe e venda livremente, mantendo o aviso de copyright. Os arquivos de áudio são lidos pelo [Symphonia](https://github.com/pdeljanov/Symphonia), sob a MPL-2.0.
+[MIT](../LICENSE): use, modifique, compartilhe e venda livremente, mantendo o aviso de copyright.
