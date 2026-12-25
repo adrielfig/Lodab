@@ -148,7 +148,7 @@ static EN: Texts = Texts {
     resume: "Resume",
     language: "Language",
     same_as_windows: "Same as Windows",
-    close_hint: "Closing this window keeps Lydab in the system tray. To quit, right-click its icon and pick Exit.",
+    close_hint: "Closing this window keeps Lodab in the system tray. To quit, right-click its icon and pick Exit.",
     open: "Open",
     exit: "Exit",
     microphone_error: "Microphone not available: {}",
@@ -156,7 +156,7 @@ static EN: Texts = Texts {
     output_error: "Could not play the alert: {}",
     sound_error: "Could not use this sound, so the default one plays: {}",
     save_error: "Could not save the settings: {}",
-    start_error: "Lydab could not start: {}",
+    start_error: "Lodab could not start: {}",
 };
 
 static DE: Texts = Texts {
@@ -180,7 +180,7 @@ static DE: Texts = Texts {
     resume: "Fortsetzen",
     language: "Sprache",
     same_as_windows: "Wie Windows",
-    close_hint: "Beim Schließen dieses Fensters bleibt Lydab im Infobereich. Zum Beenden mit der rechten Maustaste auf das Symbol klicken und „Beenden“ wählen.",
+    close_hint: "Beim Schließen dieses Fensters bleibt Lodab im Infobereich. Zum Beenden mit der rechten Maustaste auf das Symbol klicken und „Beenden“ wählen.",
     open: "Öffnen",
     exit: "Beenden",
     microphone_error: "Mikrofon nicht verfügbar: {}",
@@ -188,7 +188,7 @@ static DE: Texts = Texts {
     output_error: "Der Hinweis konnte nicht abgespielt werden: {}",
     sound_error: "Dieser Ton ist nicht nutzbar, daher wird der Standardton gespielt: {}",
     save_error: "Die Einstellungen konnten nicht gespeichert werden: {}",
-    start_error: "Lydab konnte nicht gestartet werden: {}",
+    start_error: "Lodab konnte nicht gestartet werden: {}",
 };
 
 static ES: Texts = Texts {
@@ -212,7 +212,7 @@ static ES: Texts = Texts {
     resume: "Reanudar",
     language: "Idioma",
     same_as_windows: "Igual que Windows",
-    close_hint: "Al cerrar esta ventana, Lydab sigue en la bandeja del sistema. Para salir, haz clic derecho en su icono y elige Salir.",
+    close_hint: "Al cerrar esta ventana, Lodab sigue en la bandeja del sistema. Para salir, haz clic derecho en su icono y elige Salir.",
     open: "Abrir",
     exit: "Salir",
     microphone_error: "Micrófono no disponible: {}",
@@ -220,7 +220,7 @@ static ES: Texts = Texts {
     output_error: "No se pudo reproducir el aviso: {}",
     sound_error: "No se pudo usar este sonido; suena el predeterminado: {}",
     save_error: "No se pudieron guardar los ajustes: {}",
-    start_error: "Lydab no pudo iniciarse: {}",
+    start_error: "Lodab no pudo iniciarse: {}",
 };
 
 static FR: Texts = Texts {
@@ -244,7 +244,7 @@ static FR: Texts = Texts {
     resume: "Reprendre",
     language: "Langue",
     same_as_windows: "Comme Windows",
-    close_hint: "Si vous fermez cette fenêtre, Lydab reste dans la zone de notification. Pour quitter, faites un clic droit sur son icône puis Quitter.",
+    close_hint: "Si vous fermez cette fenêtre, Lodab reste dans la zone de notification. Pour quitter, faites un clic droit sur son icône puis Quitter.",
     open: "Ouvrir",
     exit: "Quitter",
     microphone_error: "Microphone indisponible : {}",
@@ -252,7 +252,7 @@ static FR: Texts = Texts {
     output_error: "Impossible de jouer l’alerte : {}",
     sound_error: "Impossible d’utiliser ce son, le son par défaut est joué : {}",
     save_error: "Impossible d’enregistrer les réglages : {}",
-    start_error: "Lydab n’a pas pu démarrer : {}",
+    start_error: "Lodab n’a pas pu démarrer : {}",
 };
 
 static PT: Texts = Texts {
@@ -276,7 +276,7 @@ static PT: Texts = Texts {
     resume: "Retomar",
     language: "Idioma",
     same_as_windows: "Igual ao Windows",
-    close_hint: "Fechar esta janela mantém o Lydab na bandeja do sistema. Para encerrar, clique no ícone com o botão direito e escolha Sair.",
+    close_hint: "Fechar esta janela mantém o Lodab na bandeja do sistema. Para encerrar, clique no ícone com o botão direito e escolha Sair.",
     open: "Abrir",
     exit: "Sair",
     microphone_error: "Microfone indisponível: {}",
@@ -284,7 +284,7 @@ static PT: Texts = Texts {
     output_error: "Não foi possível tocar o aviso: {}",
     sound_error: "Não foi possível usar este som; o padrão toca no lugar: {}",
     save_error: "Não foi possível salvar as configurações: {}",
-    start_error: "O Lydab não pôde iniciar: {}",
+    start_error: "O Lodab não pôde iniciar: {}",
 };
 
 static ZH: Texts = Texts {
@@ -308,7 +308,7 @@ static ZH: Texts = Texts {
     resume: "继续",
     language: "语言",
     same_as_windows: "与 Windows 相同",
-    close_hint: "关闭此窗口后，Lydab 仍在系统托盘中运行。要退出，请右键点击图标并选择“退出”。",
+    close_hint: "关闭此窗口后，Lodab 仍在系统托盘中运行。要退出，请右键点击图标并选择“退出”。",
     open: "打开",
     exit: "退出",
     microphone_error: "麦克风不可用：{}",
@@ -316,7 +316,7 @@ static ZH: Texts = Texts {
     output_error: "无法播放提示音：{}",
     sound_error: "无法使用此声音，改为播放默认提示音：{}",
     save_error: "无法保存设置：{}",
-    start_error: "Lydab 无法启动：{}",
+    start_error: "Lodab 无法启动：{}",
 };
 
 static JA: Texts = Texts {
@@ -340,7 +340,7 @@ static JA: Texts = Texts {
     resume: "再開",
     language: "言語",
     same_as_windows: "Windows と同じ",
-    close_hint: "このウィンドウを閉じても、Lydab はシステムトレイで動き続けます。終了するには、アイコンを右クリックして「終了」を選んでください。",
+    close_hint: "このウィンドウを閉じても、Lodab はシステムトレイで動き続けます。終了するには、アイコンを右クリックして「終了」を選んでください。",
     open: "開く",
     exit: "終了",
     microphone_error: "マイクを使用できません: {}",
@@ -348,7 +348,7 @@ static JA: Texts = Texts {
     output_error: "通知音を再生できませんでした: {}",
     sound_error: "この音を使用できないため、既定の音を鳴らします: {}",
     save_error: "設定を保存できませんでした: {}",
-    start_error: "Lydab を起動できませんでした: {}",
+    start_error: "Lodab を起動できませんでした: {}",
 };
 
 static KO: Texts = Texts {
@@ -372,7 +372,7 @@ static KO: Texts = Texts {
     resume: "다시 시작",
     language: "언어",
     same_as_windows: "Windows와 동일",
-    close_hint: "이 창을 닫아도 Lydab은 시스템 트레이에서 계속 실행돼요. 끝내려면 아이콘을 마우스 오른쪽 버튼으로 클릭하고 ‘종료’를 선택하세요.",
+    close_hint: "이 창을 닫아도 Lodab은 시스템 트레이에서 계속 실행돼요. 끝내려면 아이콘을 마우스 오른쪽 버튼으로 클릭하고 ‘종료’를 선택하세요.",
     open: "열기",
     exit: "종료",
     microphone_error: "마이크를 사용할 수 없음: {}",
@@ -380,7 +380,7 @@ static KO: Texts = Texts {
     output_error: "알림음을 재생할 수 없음: {}",
     sound_error: "이 소리를 사용할 수 없어 기본 알림음을 재생해요: {}",
     save_error: "설정을 저장할 수 없음: {}",
-    start_error: "Lydab을 시작할 수 없음: {}",
+    start_error: "Lodab을 시작할 수 없음: {}",
 };
 
 #[cfg(test)]

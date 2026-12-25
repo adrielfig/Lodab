@@ -2,12 +2,13 @@ use crate::{
     SharedState, State,
     i18n::Lang,
     settings::{LIMIT_RANGE, Settings},
-    sound, tray,
+    sound,
+    tray::Tray,
 };
 use eframe::egui::{
     self, Align, Align2, CentralPanel, Color32, ColorImage, ComboBox, Context, FontId, Frame,
     IconData, Image, Layout, Panel, RichText, Sense, Slider, StrokeKind, TextureFilter,
-    TextureHandle, TextureOptions, Ui, ViewportCommand, ViewportId, vec2,
+    TextureHandle, TextureOptions, Ui, ViewportCommand, vec2,
 };
 use egui_system_font_provider::SystemFontProvider;
 use std::{
@@ -16,7 +17,6 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
-use tray_icon::TrayIcon;
 
 const GREEN: Color32 = Color32::from_rgb(46, 160, 96);
 const RED: Color32 = Color32::from_rgb(214, 84, 72);
@@ -31,32 +31,24 @@ pub struct App {
     saved_settings: Settings,
     save_error: Option<String>,
     fonts_language: Option<Lang>,
-    devices_refreshed: Option<Instant>,
+    devices_refreshed: Instant,
     peak: f32,
     peak_at: Instant,
     last_sound_at: Instant,
     icon: TextureHandle,
-    tray: TrayIcon,
-    tray_paused: bool,
-}
-
-pub fn show_window(ctx: &Context, state: &SharedState) {
-    state.lock().unwrap().window_open = true;
-    use ViewportCommand::*;
-    for command in [Visible(true), Minimized(false), Focus] {
-        ctx.send_viewport_cmd_to(ViewportId::ROOT, command);
-    }
+    tray: &'static Tray,
 }
 
 impl App {
-    pub fn new(
-        ctx: &Context,
-        state: SharedState,
-        icon: &IconData,
-    ) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
-        let saved_settings = state.lock().unwrap().settings.clone();
+    pub fn new(ctx: &Context, state: SharedState, tray: &'static Tray, icon: &IconData) -> Self {
+        let saved_settings = {
+            let mut state = state.lock().unwrap();
+            state.window = Some(ctx.clone());
+            state.list_devices = true;
+            state.settings.clone()
+        };
         let icon_size = [icon.width as usize, icon.height as usize];
-        Ok(Self {
+        Self {
             icon: ctx.load_texture(
                 "icon",
                 ColorImage::from_rgba_unmultiplied(icon_size, &icon.rgba),
@@ -65,14 +57,21 @@ impl App {
             saved_settings,
             save_error: None,
             fonts_language: None,
-            devices_refreshed: None,
+            devices_refreshed: Instant::now(),
             peak: 0.0,
             peak_at: Instant::now(),
             last_sound_at: Instant::now(),
-            tray: tray::create(ctx, state.clone())?,
-            tray_paused: false,
+            tray,
             state,
-        })
+        }
+    }
+
+    fn save_settings(&mut self) {
+        let settings = &self.state.lock().unwrap().settings;
+        if *settings != self.saved_settings {
+            self.saved_settings = settings.clone();
+            self.save_error = settings.save().err().map(|e| e.to_string());
+        }
     }
 
     fn show_title_bar(&self, ui: &mut Ui) {
@@ -83,7 +82,7 @@ impl App {
         ui.horizontal_centered(|ui| {
             ui.add_space(8.0);
             ui.add(Image::new((self.icon.id(), vec2(18.0, 18.0))));
-            ui.strong("Lydab");
+            ui.strong("Lodab");
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 0.0;
                 for (symbol, hover_color, command) in [
@@ -91,7 +90,9 @@ impl App {
                     ("—", ui.visuals().widgets.hovered.bg_fill, ViewportCommand::Minimized(true)),
                 ] {
                     let size = vec2(44.0, TITLE_BAR_HEIGHT);
-                    let (button, response) = ui.allocate_exact_size(size, Sense::click());
+                    // Also takes drags, so that pressing a button does not start to move the window.
+                    let sense = Sense::click_and_drag();
+                    let (button, response) = ui.allocate_exact_size(size, sense);
                     let mut color = ui.visuals().text_color();
                     if response.hovered() {
                         ui.painter().rect_filled(button, 0.0, hover_color);
@@ -177,12 +178,16 @@ impl App {
         ] {
             ui.strong(label);
             let selected = choice.as_ref().map_or(texts.windows_default.into(), |d| d.name.clone());
-            list(label, selected).show_ui(ui, |ui| {
+            let opened = list(label, selected).show_ui(ui, |ui| {
                 ui.selectable_value(choice, None, texts.windows_default);
                 for device in devices {
                     ui.selectable_value(choice, Some(device.clone()), &device.name);
                 }
             });
+            if opened.inner.is_some() && self.devices_refreshed.elapsed() > REFRESH_DEVICES {
+                self.devices_refreshed = Instant::now();
+                state.list_devices = true;
+            }
             ui.add_space(8.0);
         }
 
@@ -219,6 +224,7 @@ impl App {
             state.play_test |= ui.button(texts.test).clicked();
             if ui.button(if state.paused { texts.resume } else { texts.pause }).clicked() {
                 state.paused = !state.paused;
+                self.tray.show_paused(state.paused);
             }
         });
         ui.add_space(8.0);
@@ -245,33 +251,21 @@ impl App {
 }
 
 impl eframe::App for App {
-    /// Also runs while the window is hidden.
     fn logic(&mut self, ctx: &Context, _: &mut eframe::Frame) {
-        let mut state = self.state.lock().unwrap();
-        if state.paused != self.tray_paused {
-            self.tray_paused = state.paused;
-            let _ = self.tray.set_icon(tray::icon(state.paused).ok());
-        }
         // While a slider is being dragged, saving waits.
-        if state.settings != self.saved_settings && !ctx.input(|i| i.pointer.any_down()) {
-            self.saved_settings = state.settings.clone();
-            self.save_error = state.settings.save().err().map(|e| e.to_string());
+        if !ctx.input(|i| i.pointer.any_down()) {
+            self.save_settings();
         }
-        if ctx.input(|i| i.viewport().close_requested()) && !state.quitting {
-            state.window_open = false;
-            ctx.send_viewport_cmd(ViewportCommand::CancelClose);
-            ctx.send_viewport_cmd(ViewportCommand::Visible(false));
-        }
+    }
+
+    fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
+        self.save_settings();
     }
 
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         let state = self.state.clone();
         let mut state = state.lock().unwrap();
 
-        if self.devices_refreshed.is_none_or(|at| at.elapsed() > REFRESH_DEVICES) {
-            self.devices_refreshed = Some(Instant::now());
-            state.list_devices = true;
-        }
         let lang = state.settings.lang();
         if self.fonts_language != Some(lang) {
             self.fonts_language = Some(lang);
@@ -303,9 +297,7 @@ impl eframe::App for App {
         if (size.y - height).abs() > 1.0 {
             ui.ctx().send_viewport_cmd(ViewportCommand::InnerSize(vec2(size.x, height)));
         }
-        // eframe goes on calling this while the window is in the tray, where it would waste power.
-        if state.window_open {
-            ui.ctx().request_repaint_after(Duration::from_millis(33));
-        }
+        // The audio thread asks for a repaint when the level changes. This one is for the rest.
+        ui.ctx().request_repaint_after(Duration::from_secs(1));
     }
 }

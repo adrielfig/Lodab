@@ -1,6 +1,5 @@
-use crate::{SharedState, app::show_window};
-use eframe::egui::{Context, ViewportCommand, ViewportId};
-use std::sync::Arc;
+use crate::SharedState;
+use eframe::egui::{ViewportCommand, ViewportId};
 use tray_icon::{
     BadIcon, Icon, TrayIcon, TrayIconBuilder,
     menu::{CheckMenuItem, ContextMenu, Menu, MenuEvent, MenuItem, PredefinedMenuItem},
@@ -14,47 +13,80 @@ use windows_sys::Win32::{
 };
 
 /// How tray-icon receives clicks. This number is internal to it, so Cargo.toml pins its version.
-const TRAY_MESSAGE: u32 = 6002;
+pub const TRAY_MESSAGE: u32 = 6002;
 
-pub fn create(
-    ctx: &Context,
+pub struct Tray {
+    icon: TrayIcon,
     state: SharedState,
-) -> Result<TrayIcon, Box<dyn std::error::Error + Send + Sync>> {
-    let tray = TrayIconBuilder::new().with_icon(icon(false)?).with_tooltip("Lydab").build()?;
+}
 
-    let menu_data = (ctx.clone(), state.clone());
-    MenuEvent::set_event_handler(Some(Arc::new(move |event: MenuEvent| {
-        let (ctx, state) = &menu_data;
-        match event.id.0.as_str() {
-            "open" => show_window(ctx, state),
+impl Tray {
+    /// Lives as long as the program, because Windows keeps a pointer to it.
+    pub fn new(state: SharedState) -> Result<&'static Tray, Box<dyn std::error::Error>> {
+        let paused = state.lock().unwrap().paused;
+        let icon = TrayIconBuilder::new().with_icon(icon(paused)?).with_tooltip("Lodab").build()?;
+        let tray: &'static Tray = Box::leak(Box::new(Tray { icon, state }));
+        unsafe { SetWindowSubclass(tray.window(), Some(on_message), 1, tray as *const _ as usize) };
+        Ok(tray)
+    }
+
+    pub fn window(&self) -> HWND {
+        self.icon.window_handle()
+    }
+
+    pub fn show_paused(&self, paused: bool) {
+        let _ = self.icon.set_icon(icon(paused).ok());
+    }
+
+    pub fn remove(&self) {
+        let _ = self.icon.set_visible(false);
+    }
+
+    fn open_window(&self) {
+        let mut state = self.state.lock().unwrap();
+        state.open_window = true;
+        if let Some(ctx) = &state.window {
+            ctx.send_viewport_cmd_to(ViewportId::ROOT, ViewportCommand::Minimized(false));
+            ctx.send_viewport_cmd_to(ViewportId::ROOT, ViewportCommand::Focus);
+        }
+    }
+
+    fn show_menu(&self) {
+        let (texts, paused) = {
+            let state = self.state.lock().unwrap();
+            (state.settings.lang().texts(), state.paused)
+        };
+        let menu = Menu::with_items(&[
+            &MenuItem::with_id("open", texts.open, true, None),
+            &CheckMenuItem::with_id("pause", texts.pause, true, paused, None),
+            &PredefinedMenuItem::separator(),
+            &MenuItem::with_id("exit", texts.exit, true, None),
+        ]);
+        if let Ok(menu) = menu {
+            unsafe { menu.show_context_menu_for_hwnd(self.window() as isize, None) };
+        }
+        let Ok(choice) = MenuEvent::receiver().try_recv() else { return };
+        match choice.id.0.as_str() {
+            "open" => self.open_window(),
             "pause" => {
-                let mut state = state.lock().unwrap();
+                let mut state = self.state.lock().unwrap();
                 state.paused = !state.paused;
-                ctx.request_repaint();
+                self.show_paused(state.paused);
             }
             "exit" => {
-                state.lock().unwrap().quitting = true;
-                ctx.send_viewport_cmd_to(ViewportId::ROOT, ViewportCommand::Close);
+                let mut state = self.state.lock().unwrap();
+                state.quitting = true;
+                if let Some(ctx) = &state.window {
+                    ctx.send_viewport_cmd_to(ViewportId::ROOT, ViewportCommand::Close);
+                }
             }
             _ => {}
         }
-    })));
-
-    // Lives as long as the program, like the window it is attached to.
-    let click_data: &'static (Context, SharedState) = Box::leak(Box::new((ctx.clone(), state)));
-    unsafe {
-        SetWindowSubclass(
-            tray.window_handle(),
-            Some(on_message),
-            1,
-            click_data as *const _ as usize,
-        )
-    };
-    Ok(tray)
+    }
 }
 
 /// The icons are put into the program by build.rs.
-pub fn icon(paused: bool) -> Result<Icon, BadIcon> {
+fn icon(paused: bool) -> Result<Icon, BadIcon> {
     Icon::from_resource(if paused { 2 } else { 1 }, None)
 }
 
@@ -68,24 +100,10 @@ unsafe extern "system" fn on_message(
     _id: usize,
     data: usize,
 ) -> LRESULT {
-    let (ctx, state) = unsafe { &*(data as *const (Context, SharedState)) };
+    let tray = data as *const Tray;
     match (message, lparam as u32) {
-        (TRAY_MESSAGE, WM_LBUTTONUP) => show_window(ctx, state),
-        (TRAY_MESSAGE, WM_RBUTTONUP) => {
-            let (texts, paused) = {
-                let state = state.lock().unwrap();
-                (state.settings.lang().texts(), state.paused)
-            };
-            let menu = Menu::with_items(&[
-                &MenuItem::with_id("open", texts.open, true, None),
-                &CheckMenuItem::with_id("pause", texts.pause, true, paused, None),
-                &PredefinedMenuItem::separator(),
-                &MenuItem::with_id("exit", texts.exit, true, None),
-            ]);
-            if let Ok(menu) = menu {
-                unsafe { menu.show_context_menu_for_hwnd(window as isize, None) };
-            }
-        }
+        (TRAY_MESSAGE, WM_LBUTTONUP) => unsafe { &*tray }.open_window(),
+        (TRAY_MESSAGE, WM_RBUTTONUP) => unsafe { &*tray }.show_menu(),
         _ => return unsafe { DefSubclassProc(window, message, wparam, lparam) },
     }
     0

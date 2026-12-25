@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+Lydab is now called Lodab.
+
+- In the system tray it uses about 3 MB of memory instead of 54 MB. The window now only exists while it is open.
+- With the window open it uses less CPU, because it is only painted again when something changes.
+- Pressing a button of the title bar no longer starts to move the window.
+
 ## 1.0.0
 
 First release.

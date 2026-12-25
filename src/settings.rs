@@ -36,7 +36,7 @@ impl Default for Settings {
 }
 
 fn file() -> PathBuf {
-    PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(r"Lydab\settings.json")
+    PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(r"Lodab\settings.json")
 }
 
 impl Settings {

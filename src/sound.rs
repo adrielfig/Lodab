@@ -129,7 +129,7 @@ mod tests {
         wav.extend((data.len() as u32).to_le_bytes());
         wav.extend(data);
 
-        let path = std::env::temp_dir().join(format!("lydab-test-{name}.wav"));
+        let path = std::env::temp_dir().join(format!("lodab-test-{name}.wav"));
         std::fs::write(&path, wav).unwrap();
         let sound = load(&path).map_err(|e| e.to_string());
         std::fs::remove_file(path).unwrap();

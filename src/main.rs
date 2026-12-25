@@ -8,15 +8,19 @@ mod settings;
 mod sound;
 mod tray;
 
-use eframe::egui::ViewportBuilder;
+use eframe::egui::{Context, ViewportBuilder};
 use std::{
+    env,
+    process::Command,
     sync::{Arc, Mutex},
     thread,
 };
+use tray::Tray;
 use windows_sys::{
     Win32::{
         Foundation::{ERROR_ALREADY_EXISTS, GetLastError},
         System::Threading::{CreateEventW, INFINITE, SetEvent, WaitForSingleObject},
+        UI::WindowsAndMessaging::{DispatchMessageW, GetMessageW, MSG, PostMessageW, WM_LBUTTONUP},
     },
     core::w,
 };
@@ -26,8 +30,10 @@ use windows_sys::{
 pub struct State {
     pub settings: settings::Settings,
     pub paused: bool,
-    pub window_open: bool,
     pub quitting: bool,
+    pub open_window: bool,
+    /// Once the window is open.
+    pub window: Option<Context>,
     /// From 0 to 100, or `None` while no microphone is being heard.
     pub level: Option<f32>,
     pub microphones: Vec<settings::Device>,
@@ -43,19 +49,63 @@ pub struct State {
 pub type SharedState = Arc<Mutex<State>>;
 
 fn main() {
+    let start_in_tray = env::args().any(|a| a == "--tray");
+    let paused = env::args().any(|a| a == "--paused");
+
     // Only one copy runs: a second one asks the first to show its window, and leaves.
-    let show_event = unsafe { CreateEventW(std::ptr::null(), 0, 0, w!("Local\\lydab-show")) };
-    if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
+    let show_event = unsafe { CreateEventW(std::ptr::null(), 0, 0, w!("Local\\lodab-show")) };
+    if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS && !start_in_tray {
         unsafe { SetEvent(show_event) };
         return;
     }
-    let show_event = show_event as usize;
 
     let settings = settings::Settings::load();
     let texts = settings.lang().texts();
-    let state = Arc::new(Mutex::new(State { settings, window_open: true, ..Default::default() }));
+    let state = State { settings, paused, open_window: !start_in_tray, ..Default::default() };
+    if let Err(e) = run(Arc::new(Mutex::new(state)), show_event as usize) {
+        rfd::MessageDialog::new()
+            .set_level(rfd::MessageLevel::Error)
+            .set_title("Lodab")
+            .set_description(texts.start_error.replace("{}", &e.to_string()))
+            .show();
+    }
+}
 
-    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/lydab.png")).unwrap();
+fn run(state: SharedState, show_event: usize) -> Result<(), Box<dyn std::error::Error>> {
+    let tray = Tray::new(state.clone())?;
+    let tray_window = tray.window() as usize;
+    thread::spawn(move || {
+        while unsafe { WaitForSingleObject(show_event as _, INFINITE) } == 0 {
+            // The same as clicking the icon.
+            let click = WM_LBUTTONUP as isize;
+            unsafe { PostMessageW(tray_window as _, tray::TRAY_MESSAGE, 0, click) };
+        }
+    });
+    let for_audio = state.clone();
+    thread::spawn(move || audio::run(for_audio));
+
+    let mut message = MSG::default();
+    while !state.lock().unwrap().open_window && !state.lock().unwrap().quitting {
+        unsafe { GetMessageW(&mut message, std::ptr::null_mut(), 0, 0) };
+        unsafe { DispatchMessageW(&message) };
+    }
+    let result = if state.lock().unwrap().quitting { Ok(()) } else { show_window(&state, tray) };
+    tray.remove();
+    result?;
+
+    // Once a window was open, the graphics driver keeps tens of megabytes until the program ends.
+    // So closing the window starts the program again, only in the tray.
+    let state = state.lock().unwrap();
+    if !state.quitting {
+        let paused = state.paused.then_some("--paused");
+        Command::new(env::current_exe()?).arg("--tray").args(paused).spawn()?;
+    }
+    Ok(())
+}
+
+/// Returns when the window is closed.
+fn show_window(state: &SharedState, tray: &'static Tray) -> eframe::Result {
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/lodab.png")).unwrap();
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
             .with_inner_size([400.0, 640.0])
@@ -67,26 +117,10 @@ fn main() {
         system_font_fallback: false, // app.rs sets one that follows the chosen language
         ..Default::default()
     };
-    let result = eframe::run_native(
-        "Lydab",
+    let state = state.clone();
+    eframe::run_native(
+        "Lodab",
         options,
-        Box::new(move |cc| {
-            let app = app::App::new(&cc.egui_ctx, state.clone(), &icon)?;
-            let (ctx, for_audio) = (cc.egui_ctx.clone(), state.clone());
-            thread::spawn(move || {
-                while unsafe { WaitForSingleObject(show_event as _, INFINITE) } == 0 {
-                    app::show_window(&ctx, &state);
-                }
-            });
-            thread::spawn(move || audio::run(for_audio));
-            Ok(Box::new(app))
-        }),
-    );
-    if let Err(e) = result {
-        rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Error)
-            .set_title("Lydab")
-            .set_description(texts.start_error.replace("{}", &e.to_string()))
-            .show();
-    }
+        Box::new(move |cc| Ok(Box::new(app::App::new(&cc.egui_ctx, state, tray, &icon)))),
+    )
 }

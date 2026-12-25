@@ -1,20 +1,20 @@
 <div align="center">
 
-<img src="../assets/lydab.png" width="96" alt="">
+<img src="../assets/lodab.png" width="96" alt="">
 
-# Lydab
+# Lodab
 
 목소리가 너무 크면 부드러운 소리로 알려 줍니다. 헤드폰을 쓰면 자기 목소리가 얼마나 큰지 알아채기 어려운 사람을 위한 프로그램입니다.
 
-[![Release](https://img.shields.io/github/v/release/adrielfig/Lydab?color=2ea060)](https://github.com/adrielfig/Lydab/releases/latest)
+[![Release](https://img.shields.io/github/v/release/adrielfig/Lodab?color=2ea060)](https://github.com/adrielfig/Lodab/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b>
 
-<img src="../assets/preview/ko.png" width="820" alt="Lydab 창: 왼쪽은 편안한 음량, 오른쪽은 큰 목소리">
+<img src="../assets/preview/ko.png" width="820" alt="Lodab 창: 왼쪽은 편안한 음량, 오른쪽은 큰 목소리">
 
-**[다운로드](https://github.com/adrielfig/Lydab/releases/latest)**
+**[다운로드](https://github.com/adrielfig/Lodab/releases/latest)**
 
 </div>
 
@@ -24,15 +24,15 @@
 - **나만의 소리.** MP3, M4A, AAC, FLAC, WAV, OGG 파일을 고를 수 있습니다. 기본 소리와 비슷한 음량으로 맞추고 최대 10초까지 재생합니다.
 - **실시간 음량 표시.** 한계를 넘으면 막대가 빨간색으로 바뀌고 회색 표시가 최근 최고치를 보여 주어, 알맞은 한계를 쉽게 찾을 수 있습니다.
 - **장치 선택.** 사용할 마이크와 알림음을 재생할 장치를 고르거나 Windows 기본값을 따를 수 있습니다.
-- **방해하지 않습니다.** 창을 닫아도 CPU를 거의 쓰지 않으면서 시스템 트레이에서 계속 동작합니다.
+- **방해하지 않습니다.** 창을 닫아도 CPU를 거의 쓰지 않고 약 3MB의 메모리만으로 시스템 트레이에서 계속 동작합니다.
 - **개인 정보 보호.** 목소리의 크기만 측정하며, 아무것도 녹음하거나 전송하지 않습니다.
 - **8개 언어.** 영어, 독일어, 스페인어, 프랑스어, 포르투갈어, 중국어, 일본어, 한국어. Windows 언어를 따르거나 직접 고를 수 있습니다.
 
 ## 시작하기
 
-1. [최신 릴리스](https://github.com/adrielfig/Lydab/releases/latest)에서 `Lydab.exe`를 다운로드합니다. 설치할 필요가 없습니다.
+1. [최신 릴리스](https://github.com/adrielfig/Lodab/releases/latest)에서 `Lodab.exe`를 다운로드합니다. 설치할 필요가 없습니다.
 2. 실행한 뒤 평소처럼 말하면서 **한계**를 회색 표시보다 조금 위로 설정합니다.
-3. 창을 닫습니다. Lydab은 시스템 트레이에 남아 있습니다. 아이콘을 클릭하면 다시 열리고, 마우스 오른쪽 버튼으로 클릭하면 일시정지하거나 종료할 수 있습니다.
+3. 창을 닫습니다. Lodab은 시스템 트레이에 남아 있습니다. 아이콘을 클릭하면 다시 열리고, 마우스 오른쪽 버튼으로 클릭하면 일시정지하거나 종료할 수 있습니다.
 
 숫자는 0부터 100까지이며, 100은 마이크가 받아들일 수 있는 가장 큰 소리입니다. 자신의 목소리를 비교하는 데 알맞지만, 보정된 소음계의 데시벨과는 다릅니다.
 
@@ -49,16 +49,16 @@
 | 알림음 음량 | 50% |
 | 언어 | Windows와 동일 |
 
-설정은 `%APPDATA%\Lydab`에 저장됩니다. Lydab을 제거하려면 종료한 뒤 이 폴더와 프로그램을 삭제하세요.
+설정은 `%APPDATA%\Lodab`에 저장됩니다. Lodab을 제거하려면 종료한 뒤 이 폴더와 프로그램을 삭제하세요.
 
 ## 벤치마크
 
 | 상태 | CPU(코어 1개) | CPU(PC 전체) | 전용 메모리 | 작업 집합 |
 | --- | ---: | ---: | ---: | ---: |
-| 창이 열려 있을 때 | 5.99% | 1.50% | 53.6 MB | 60.1 MB |
-| 시스템 트레이에 있을 때 | 0.31% | 0.08% | 54.4 MB | 61.0 MB |
+| 창이 열려 있을 때 | 3.94% | 0.98% | 103.9 MB | 112.7 MB |
+| 시스템 트레이에 있을 때 | 0.35% | 0.09% | 3.1 MB | 15.4 MB |
 
-버전 1.0.0을 Intel Core i5-2400, Windows 10에서 상태마다 10초 동안 측정했습니다. 결과는 PC에 따라 다릅니다. 직접 측정하려면 Lydab을 종료하고 PowerShell 7을 사용하세요.
+버전 1.1.0을 Intel Core i5-2400, Windows 10에서 상태마다 10초 동안 측정했습니다. 창이 열려 있을 때 메모리의 대부분은 그래픽 드라이버가 사용하며, 측정할 때마다 52~104MB 사이였습니다. 결과는 PC에 따라 다릅니다. 직접 측정하려면 Lodab을 종료하고 PowerShell 7을 사용하세요.
 
 ```powershell
 cargo build --release
@@ -70,13 +70,13 @@ cargo build --release
 [Rust](https://rustup.rs) 1.95 이상과 Visual Studio C++ 빌드 도구가 필요합니다.
 
 ```powershell
-git clone https://github.com/adrielfig/Lydab.git
-cd Lydab
+git clone https://github.com/adrielfig/Lodab.git
+cd Lodab
 cargo test
 cargo build --release
 ```
 
-프로그램은 `target\release\lydab.exe`에 만들어집니다. 언어를 추가하려면 [`src/i18n.rs`](../src/i18n.rs)를 편집하세요. 빠진 부분은 컴파일러가 알려 줍니다.
+프로그램은 `target\release\lodab.exe`에 만들어집니다. 언어를 추가하려면 [`src/i18n.rs`](../src/i18n.rs)를 편집하세요. 빠진 부분은 컴파일러가 알려 줍니다.
 
 ## 라이선스
 

@@ -72,8 +72,20 @@ pub fn run(state: SharedState) {
             sound_path = settings.sound.clone();
         }
 
-        let level = microphone.as_ref().map(|m| f32::from_bits(m.level.load(Relaxed)));
-        state.lock().unwrap().level = level;
+        // In half decibels, because smaller changes are not worth painting the window again.
+        let level = microphone
+            .as_ref()
+            .map(|m| (f32::from_bits(m.level.load(Relaxed)) * 2.0).round() / 2.0);
+        let window = {
+            let mut s = state.lock().unwrap();
+            let changed = s.level != level;
+            s.level = level;
+            s.window.clone().filter(|_| changed)
+        };
+        if let Some(window) = window {
+            // Without a delay, egui paints twice.
+            window.request_repaint_after(Duration::from_millis(1));
+        }
 
         let now = Instant::now();
         let quiet = now < quiet_until;
