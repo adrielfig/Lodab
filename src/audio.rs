@@ -21,6 +21,28 @@ use std::{
 const TICK: Duration = Duration::from_millis(50);
 const RETRY_MICROPHONE: Duration = Duration::from_secs(2);
 const MIN_TIME_BETWEEN_ALERTS: Duration = Duration::from_secs(3);
+/// Pauses between words are shorter than this.
+const SPEECH_GAP: Duration = Duration::from_millis(400);
+
+/// Measures for how long the voice stays above the limit.
+#[derive(Default)]
+struct LoudTime {
+    since: Option<Instant>,
+    last: Option<Instant>,
+}
+
+impl LoudTime {
+    fn update(&mut self, too_loud: bool, now: Instant) -> Duration {
+        if too_loud {
+            self.last = Some(now);
+            return now - *self.since.get_or_insert(now);
+        }
+        if self.last.is_none_or(|last| now - last > SPEECH_GAP) {
+            self.since = None;
+        }
+        Duration::ZERO
+    }
+}
 
 /// Listens to the microphone and plays the alerts, for as long as the program runs.
 pub fn run(state: SharedState) {
@@ -30,6 +52,7 @@ pub fn run(state: SharedState) {
     let mut sound_path = None;
     let mut _playing: Option<Stream> = None; // dropping it stops the sound
     let mut quiet_until = Instant::now();
+    let mut loud_time = LoudTime::default();
 
     loop {
         thread::sleep(TICK);
@@ -92,8 +115,10 @@ pub fn run(state: SharedState) {
         if !quiet {
             _playing = None;
         }
-        let too_loud = level.is_some_and(|l| l >= settings.limit);
-        if testing || (too_loud && !quiet) {
+        let too_loud = !quiet && level.is_some_and(|l| l >= settings.limit);
+        let long_enough =
+            loud_time.update(too_loud, now) >= Duration::from_secs_f32(settings.alert_delay);
+        if testing || (too_loud && long_enough) {
             let mut error = None;
             let mut result = play(&settings.output, &sound, settings.volume);
             if result.is_err()
@@ -109,6 +134,7 @@ pub fn run(state: SharedState) {
             state.lock().unwrap().output_error = error;
             // The extra second keeps the microphone from hearing one alert and causing another.
             let length = Duration::from_secs_f32(sound.seconds() + 1.0);
+            loud_time = LoudTime::default();
             quiet_until = now + length.max(MIN_TIME_BETWEEN_ALERTS);
         }
     }
@@ -194,6 +220,17 @@ fn list_devices() -> (Vec<Device>, Vec<Device>) {
 mod tests {
     use super::*;
     use crate::{State, settings::Settings};
+
+    #[test]
+    fn loud_time_ignores_pauses_between_words() {
+        let start = Instant::now();
+        let mut time = LoudTime::default();
+        let mut update =
+            |ms, loud| time.update(loud, start + Duration::from_millis(ms)).as_millis();
+        assert_eq!([update(0, true), update(300, true), update(500, false)], [0, 300, 0]);
+        assert_eq!(update(600, true), 600);
+        assert_eq!([update(1100, false), update(1200, true)], [0, 0]);
+    }
 
     /// Needs a microphone and an output: `cargo test -- --ignored --nocapture`
     #[test]

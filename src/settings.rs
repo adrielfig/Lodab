@@ -4,6 +4,9 @@ use std::{io, path::PathBuf};
 
 pub const LIMIT_RANGE: std::ops::RangeInclusive<f32> = 30.0..=100.0;
 
+/// In seconds.
+pub const ALERT_DELAYS: [f32; 6] = [0.0, 0.5, 1.0, 2.0, 3.0, 5.0];
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Device {
     pub id: String,
@@ -14,6 +17,8 @@ pub struct Device {
 #[serde(default)]
 pub struct Settings {
     pub limit: f32,
+    /// For how many seconds the voice has to stay above the limit.
+    pub alert_delay: f32,
     pub volume: f32,
     // `None` in the ones below means the default: the one of Windows, or the built-in chime.
     pub microphone: Option<Device>,
@@ -26,6 +31,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             limit: 80.0,
+            alert_delay: 0.5,
             volume: 0.5,
             microphone: None,
             output: None,
@@ -43,6 +49,7 @@ impl Settings {
     fn parse(text: &str) -> Self {
         let mut s: Self = serde_json::from_str(text).unwrap_or_default();
         s.limit = s.limit.clamp(*LIMIT_RANGE.start(), *LIMIT_RANGE.end());
+        s.alert_delay = s.alert_delay.clamp(0.0, 5.0);
         s.volume = s.volume.clamp(0.0, 1.0);
         s
     }
@@ -69,6 +76,7 @@ mod tests {
     fn round_trips() {
         let s = Settings {
             limit: 72.0,
+            alert_delay: 2.0,
             volume: 0.3,
             microphone: Some(Device { id: "wasapi:{1}".into(), name: "Microphone".into() }),
             output: None,
@@ -84,7 +92,7 @@ mod tests {
     fn tolerates_broken_partial_and_out_of_range_files() {
         assert_eq!(Settings::parse("{oops"), Settings::default());
         assert_eq!(Settings::parse(r#"{"limit": 70}"#).limit, 70.0);
-        let s = Settings::parse(r#"{"limit": 900, "volume": -4}"#);
-        assert_eq!((s.limit, s.volume), (100.0, 0.0));
+        let s = Settings::parse(r#"{"limit": 900, "alert_delay": -1, "volume": -4}"#);
+        assert_eq!((s.limit, s.alert_delay, s.volume), (100.0, 0.0, 0.0));
     }
 }

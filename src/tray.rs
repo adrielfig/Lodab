@@ -1,8 +1,8 @@
-use crate::SharedState;
+use crate::{SharedState, autostart, settings::ALERT_DELAYS};
 use eframe::egui::{ViewportCommand, ViewportId};
 use tray_icon::{
     BadIcon, Icon, TrayIcon, TrayIconBuilder,
-    menu::{CheckMenuItem, ContextMenu, Menu, MenuEvent, MenuItem, PredefinedMenuItem},
+    menu::{CheckMenuItem, ContextMenu, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu},
 };
 use windows_sys::Win32::{
     Foundation::{HWND, LPARAM, LRESULT, WPARAM},
@@ -52,13 +52,28 @@ impl Tray {
     }
 
     fn show_menu(&self) {
-        let (texts, paused) = {
-            let state = self.state.lock().unwrap();
-            (state.settings.lang().texts(), state.paused)
+        let (texts, paused, start_with_windows, alert_delay) = {
+            let s = self.state.lock().unwrap();
+            (s.settings.lang().texts(), s.paused, s.start_with_windows, s.settings.alert_delay)
         };
+        let delays = Submenu::new(texts.alert_delay, true);
+        for delay in ALERT_DELAYS {
+            let (id, checked) = (delay.to_string(), delay == alert_delay);
+            let _ =
+                delays.append(&CheckMenuItem::with_id(id, texts.delay(delay), true, checked, None));
+        }
         let menu = Menu::with_items(&[
             &MenuItem::with_id("open", texts.open, true, None),
             &CheckMenuItem::with_id("pause", texts.pause, true, paused, None),
+            &PredefinedMenuItem::separator(),
+            &delays,
+            &CheckMenuItem::with_id(
+                "autostart",
+                texts.start_with_windows,
+                true,
+                start_with_windows,
+                None,
+            ),
             &PredefinedMenuItem::separator(),
             &MenuItem::with_id("exit", texts.exit, true, None),
         ]);
@@ -80,7 +95,17 @@ impl Tray {
                     ctx.send_viewport_cmd_to(ViewportId::ROOT, ViewportCommand::Close);
                 }
             }
-            _ => {}
+            "autostart" => {
+                self.state.lock().unwrap().start_with_windows = autostart::set(!start_with_windows);
+            }
+            delay => {
+                let mut state = self.state.lock().unwrap();
+                state.settings.alert_delay = delay.parse().unwrap_or(alert_delay);
+                let _ = state.settings.save(); // the window may not be open to do it
+            }
+        }
+        if let Some(window) = &self.state.lock().unwrap().window {
+            window.request_repaint();
         }
     }
 }

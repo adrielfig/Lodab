@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-  Builds the program, signs it with a certificate made on this PC, and puts it in dist\Lodab.exe.
+  Builds the program for x64, x86 and ARM64, signs it with a certificate made on this PC, and puts it in dist.
 .DESCRIPTION
+  Needs the three Rust targets below (rustup target add) and the ARM64 build tools of Visual Studio.
   The certificate is created the first time. Its private key stays with your Windows user and
   cannot be exported. Other PCs do not know it, so there Windows still shows the usual warning.
 .PARAMETER Trust
@@ -13,9 +14,14 @@ param([string]$Subject = 'CN=Lodab (self-signed)', [switch]$Trust)
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path $PSScriptRoot
-$program = Join-Path $root 'dist\Lodab.exe'
+$dist = Join-Path $root 'dist'
+$programs = [ordered]@{
+    'x86_64-pc-windows-msvc'  = 'Lodab.exe'
+    'i686-pc-windows-msvc'    = 'Lodab-x86.exe'
+    'aarch64-pc-windows-msvc' = 'Lodab-arm64.exe'
+}
 
-cargo build --release --manifest-path "$root\Cargo.toml"
+cargo build --release --manifest-path "$root\Cargo.toml" ($programs.Keys | ForEach-Object { '--target', $_ })
 if ($LASTEXITCODE -ne 0) { throw 'The build failed. If Lodab is running from the target folder, exit it first.' }
 
 $cert = Get-ChildItem Cert:\CurrentUser\My |
@@ -36,12 +42,15 @@ if ($Trust) {
     try { $store.Add($public) } finally { $store.Close() }
 }
 
-New-Item -ItemType Directory -Force (Split-Path $program) | Out-Null
-try { Copy-Item "$root\target\release\lodab.exe" $program -Force }
-catch { throw "Could not write $program. If Lodab is running, exit it first." }
+New-Item -ItemType Directory -Force $dist | Out-Null
+foreach ($target in $programs.Keys) {
+    $program = Join-Path $dist $programs[$target]
+    try { Copy-Item "$root\target\$target\release\lodab.exe" $program -Force }
+    catch { throw "Could not write $program. If Lodab is running, exit it first." }
 
-$signature = Set-AuthenticodeSignature -FilePath $program -Certificate $cert -HashAlgorithm SHA256
-if ($signature.SignerCertificate.Thumbprint -ne $cert.Thumbprint -or $signature.Status -in 'HashMismatch', 'NotSigned') {
-    throw "Signing failed: $($signature.StatusMessage)"
+    $signature = Set-AuthenticodeSignature -FilePath $program -Certificate $cert -HashAlgorithm SHA256
+    if ($signature.SignerCertificate.Thumbprint -ne $cert.Thumbprint -or $signature.Status -in 'HashMismatch', 'NotSigned') {
+        throw "Signing failed: $($signature.StatusMessage)"
+    }
+    Write-Host "Ready: $program, signed by $($cert.Subject)"
 }
-Write-Host "Ready: $program, signed by $($cert.Subject)"

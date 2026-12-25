@@ -2,11 +2,13 @@
 
 mod app;
 mod audio;
+mod autostart;
 mod i18n;
 mod meter;
 mod settings;
 mod sound;
 mod tray;
+mod update;
 
 use eframe::egui::{Context, ViewportBuilder};
 use std::{
@@ -29,6 +31,7 @@ use windows_sys::{
 #[derive(Default)]
 pub struct State {
     pub settings: settings::Settings,
+    pub start_with_windows: bool,
     pub paused: bool,
     pub quitting: bool,
     pub open_window: bool,
@@ -41,6 +44,7 @@ pub struct State {
     pub microphone_error: Option<String>,
     pub output_error: Option<String>,
     pub sound_error: Option<String>,
+    pub update: update::Update,
     // Requests from the window to the audio thread.
     pub play_test: bool,
     pub list_devices: bool,
@@ -61,7 +65,13 @@ fn main() {
 
     let settings = settings::Settings::load();
     let texts = settings.lang().texts();
-    let state = State { settings, paused, open_window: !start_in_tray, ..Default::default() };
+    let state = State {
+        settings,
+        start_with_windows: autostart::is_on(),
+        paused,
+        open_window: !start_in_tray,
+        ..Default::default()
+    };
     if let Err(e) = run(Arc::new(Mutex::new(state)), show_event as usize) {
         rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)
@@ -108,7 +118,7 @@ fn show_window(state: &SharedState, tray: &'static Tray) -> eframe::Result {
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/lodab.png")).unwrap();
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
-            .with_inner_size([400.0, 640.0])
+            .with_inner_size([420.0, 450.0])
             .with_decorations(false) // app.rs draws its own title bar
             .with_resizable(false)
             .with_maximize_button(false)

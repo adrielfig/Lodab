@@ -16,6 +16,7 @@ jobs:
       WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
     steps:
       - run: |
-          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME/Lodab.exe"
+          $release = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME"
+          $urls = "$release/Lodab.exe|x64", "$release/Lodab-x86.exe|x86", "$release/Lodab-arm64.exe|arm64"
           curl.exe -fJLO https://aka.ms/wingetcreate/latest
-          .\wingetcreate.exe update adrielfig.Lodab --version $env:GITHUB_REF_NAME.TrimStart('v') --urls "$url|x64" --submit
+          .\wingetcreate.exe update adrielfig.Lodab --version $env:GITHUB_REF_NAME.TrimStart('v') --urls $urls --submit

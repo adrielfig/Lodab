@@ -1,6 +1,6 @@
 [package]
 name = "lodab"
-version = "1.2.0"
+version = "1.3.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Plays a gentle sound when you speak too loudly."
@@ -18,7 +18,8 @@ serde_json = "1.0.157"
 # Pinned: see TRAY_MESSAGE in src/tray.rs.
 tray-icon = "=0.29.0"
 # The same version as cpal, to have it only once.
-windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_Media_MediaFoundation", "Win32_System_Com"] }
+windows = { version = "0.62.2", features = ["Foundation", "Web_Http_Headers", "Win32_Foundation", "Win32_Media_MediaFoundation", "Win32_System_Com"] }
+windows-registry = "0.101.0"
 windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Globalization", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Security", "Win32_System_Threading"] }
 
 [profile.release]

@@ -7,12 +7,12 @@
 Reproduce un sonido suave cuando hablas demasiado alto. Hecho para quienes usan auriculares y no notan lo alto que hablan.
 
 [![Release](https://img.shields.io/github/v/release/adrielfig/Lodab?color=2ea060)](https://github.com/adrielfig/Lodab/releases/latest)
-![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20x86%20%7C%20ARM64-3b6ea8)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <b>Español</b> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 
-<img src="../assets/preview/es.png" width="820" alt="La ventana de Lodab: en calma a la izquierda, hablando alto a la derecha">
+<img src="../assets/preview/es.png" width="820" alt="La ventana de Lodab: en calma, hablando alto y los ajustes">
 
 **[Descargar](https://github.com/adrielfig/Lodab/releases/latest)**
 
@@ -22,43 +22,48 @@ Reproduce un sonido suave cuando hablas demasiado alto. Hecho para quienes usan 
 
 - **Un aviso que no asusta.** Suenan dos notas suaves cuando tu voz supera el límite, con al menos 3 segundos entre avisos.
 - **Tu propio sonido.** Elige cualquier archivo MP3, M4A, AAC, FLAC, WAV o WMA. Lodab lo deja con un volumen parecido al del sonido predeterminado y reproduce hasta 10 segundos.
-- **Tu nivel en directo.** La barra se pone roja al superar el límite y una marca gris muestra tu pico reciente, así que es fácil encontrar el límite adecuado.
+- **Tu nivel en directo.** El medidor se pone rojo al superar el límite y una marca gris muestra tu pico reciente, así que es fácil encontrar el límite adecuado.
+- **Solo cuando importa.** Elige cuánto tiempo debe seguir tu voz por encima del límite, desde al instante hasta 5 segundos, para que una tos o una risa no cuenten.
 - **Elige los dispositivos.** Decide qué micrófono escuchar y dónde suena el aviso, o usa los predeterminados de Windows.
 - **No estorba.** Cierra la ventana y seguirá escuchando desde la bandeja del sistema, casi sin usar la CPU y con unos 3 MB de memoria.
+- **Se inicia con Windows,** si quieres: directo en la bandeja del sistema, sin abrir la ventana.
+- **Te muestra si hay versiones nuevas.** En los ajustes están tu versión y un botón que busca una más reciente. Lodab solo usa internet cuando lo pulsas.
 - **Privado.** Tu voz solo se mide. Nada se graba ni se envía.
 - **8 idiomas.** Inglés, alemán, español, francés, portugués, chino, japonés y coreano. Sigue el idioma de Windows o el que elijas.
 
 ## Primeros pasos
 
-1. Descarga `Lodab.exe` de la [última versión](https://github.com/adrielfig/Lodab/releases/latest). No hay que instalar nada.
+1. Descarga `Lodab.exe` de la [última versión](https://github.com/adrielfig/Lodab/releases/latest). No hay que instalar nada. En Windows para ARM, elige `Lodab-arm64.exe`; en Windows de 32 bits, `Lodab-x86.exe`.
 2. Ábrelo y habla como siempre. Pon **Límite** un poco por encima de la marca gris.
 3. Cierra la ventana. Lodab sigue en la bandeja del sistema: haz clic en su icono para volver a abrirlo, o clic derecho para pausar o salir.
 
 Los números van de 0 a 100, donde 100 es lo más alto que tu micrófono puede captar. Sirven para comparar tu propia voz, pero no son los decibelios de un sonómetro calibrado.
 
-Hecho para Windows de 64 bits y probado en Windows 10. El programa está firmado con un certificado creado por su autor, que Windows no conoce, así que puede mostrar una advertencia la primera vez.
+Hecho para Windows en x64, x86 y ARM64. Las versiones x64 y x86 se probaron en Windows 10; la de ARM64 todavía no se ha probado en un PC real. El programa está firmado con un certificado creado por su autor, que Windows no conoce, así que puede mostrar una advertencia la primera vez.
 
 ## Configuración predeterminada
 
 | Opción | Predeterminado |
 | --- | --- |
 | Límite | 80 dB |
+| Avisar después de | 0,5 s |
 | Micrófono | Predeterminado de Windows |
 | Reproducir el aviso en | Predeterminado de Windows |
 | Sonido del aviso | Dos notas suaves |
 | Volumen del aviso | 50 % |
+| Iniciar con Windows | No |
 | Idioma | Igual que Windows |
 
-La configuración se guarda en `%APPDATA%\Lodab`. Para quitar Lodab, ciérralo y borra esa carpeta y el programa.
+La configuración se guarda en `%APPDATA%\Lodab`. Para quitar Lodab, desactiva **Iniciar con Windows**, ciérralo y borra esa carpeta y el programa.
 
 ## Rendimiento
 
 | Estado | CPU (un núcleo) | CPU (todo el PC) | Memoria privada | Espacio de trabajo |
 | --- | ---: | ---: | ---: | ---: |
-| Ventana abierta | 3,41% | 0,85% | 53,6 MB | 60,0 MB |
-| En la bandeja | 0,45% | 0,11% | 3,1 MB | 15,4 MB |
+| Ventana abierta | 1,54% | 0,38% | 51,9 MB | 59,5 MB |
+| En la bandeja | 0,44% | 0,11% | 3,1 MB | 15,6 MB |
 
-Versión 1.2.0, medida durante 10 segundos en cada estado en un Intel Core i5-2400 con Windows 10. Con la ventana abierta, la mayor parte de la memoria es del controlador gráfico y varió entre 52 y 104 MB de una medición a otra. Los resultados varían según el PC. Para medir el tuyo, cierra Lodab y usa PowerShell 7:
+Versión 1.3.0, medida durante 10 segundos en cada estado en un Intel Core i5-2400 con Windows 10. Con la ventana abierta, la mayor parte de la memoria es del controlador gráfico, y el uso de CPU varió entre el 0,5 % y el 2,9 % de un núcleo según los sonidos del entorno. Los resultados varían según el PC. Para medir el tuyo, cierra Lodab y usa PowerShell 7:
 
 ```powershell
 cargo build --release

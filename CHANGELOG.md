@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0
+
+- New look: the main screen only shows the meter and the limit, and everything else is in the settings. The title bar was redrawn too.
+- Choose for how long your voice has to stay above the limit before the alert, from an instant to 5 seconds. It starts at half a second, so that a cough does not count.
+- Lodab can start with Windows, straight to the system tray.
+- Both options are also in the menu of the tray icon.
+- The settings show the version of Lodab and a button that looks for a newer one. Lodab only uses the internet when you click it.
+- Versions for ARM64 and for 32-bit Windows (x86).
+
 ## 1.2.0
 
 - Audio files are now read by Windows itself, without Symphonia. The program went from 9.4 to 7.7 MB.
