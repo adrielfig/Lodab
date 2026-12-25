@@ -1,0 +1,21 @@
+name: Submit to winget
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: windows-latest # the only system that winget-create supports
+    env:
+      # A classic token with the public_repo scope: https://aka.ms/winget-create-token
+      WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - run: |
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME/Lodab.exe"
+          curl.exe -fJLO https://aka.ms/wingetcreate/latest
+          .\wingetcreate.exe update adrielfig.Lodab --version $env:GITHUB_REF_NAME.TrimStart('v') --urls "$url|x64" --submit
