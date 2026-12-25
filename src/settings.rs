@@ -1,0 +1,90 @@
+use crate::i18n::Lang;
+use serde::{Deserialize, Serialize};
+use std::{io, path::PathBuf};
+
+pub const LIMIT_RANGE: std::ops::RangeInclusive<f32> = 30.0..=100.0;
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Device {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Settings {
+    pub limit: f32,
+    pub volume: f32,
+    // `None` in the ones below means the default: the one of Windows, or the built-in chime.
+    pub microphone: Option<Device>,
+    pub output: Option<Device>,
+    pub sound: Option<PathBuf>,
+    pub language: Option<Lang>,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            limit: 80.0,
+            volume: 0.5,
+            microphone: None,
+            output: None,
+            sound: None,
+            language: None,
+        }
+    }
+}
+
+fn file() -> PathBuf {
+    PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(r"Lydab\settings.json")
+}
+
+impl Settings {
+    fn parse(text: &str) -> Self {
+        let mut s: Self = serde_json::from_str(text).unwrap_or_default();
+        s.limit = s.limit.clamp(*LIMIT_RANGE.start(), *LIMIT_RANGE.end());
+        s.volume = s.volume.clamp(0.0, 1.0);
+        s
+    }
+
+    pub fn load() -> Self {
+        Self::parse(&std::fs::read_to_string(file()).unwrap_or_default())
+    }
+
+    pub fn save(&self) -> io::Result<()> {
+        std::fs::create_dir_all(file().parent().unwrap())?;
+        std::fs::write(file(), serde_json::to_string_pretty(self)?)
+    }
+
+    pub fn lang(&self) -> Lang {
+        self.language.unwrap_or_else(Lang::of_windows)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn round_trips() {
+        let s = Settings {
+            limit: 72.0,
+            volume: 0.3,
+            microphone: Some(Device { id: "wasapi:{1}".into(), name: "Microphone".into() }),
+            output: None,
+            sound: Some(r"C:\Sons\Olá 你好.mp3".into()),
+            language: Some(Lang::Portuguese),
+        };
+        let text = serde_json::to_string(&s).unwrap();
+        assert!(text.contains(r#""language":"pt-BR""#), "{text}");
+        assert_eq!(Settings::parse(&text), s);
+    }
+
+    #[test]
+    fn tolerates_broken_partial_and_out_of_range_files() {
+        assert_eq!(Settings::parse("{oops"), Settings::default());
+        assert_eq!(Settings::parse(r#"{"limit": 70}"#).limit, 70.0);
+        let s = Settings::parse(r#"{"limit": 900, "volume": -4}"#);
+        assert_eq!((s.limit, s.volume), (100.0, 0.0));
+    }
+}
