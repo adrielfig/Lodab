@@ -3,7 +3,7 @@
   Measures the processor and memory use of Lodab, with its window open and in the tray.
 .DESCRIPTION
   Counts processor cycles, which is far more precise than the usual CPU time. It runs with
-  settings of its own. Exit Lodab first. Takes about 30 seconds.
+  settings of its own. Exit Lodab first. Takes about 45 seconds.
 .EXAMPLE
   .\scripts\benchmark.ps1
 #>
@@ -26,7 +26,7 @@ $hz = 1e6 * (Get-ItemProperty 'HKLM:\HARDWARE\DESCRIPTION\System\CentralProcesso
 function Measure-State([string]$State, [hashtable]$Options = @{}) {
     $app = Start-Process $Exe @Options -PassThru
     try {
-        Start-Sleep 4
+        Start-Sleep 12 # by then, it has looked for a new version
         $before = [Native]::Cycles($app.Handle); $clock = [Diagnostics.Stopwatch]::StartNew()
         Start-Sleep $Seconds
         $used = ([Native]::Cycles($app.Handle) - $before) / $hz / $clock.Elapsed.TotalSeconds * 100

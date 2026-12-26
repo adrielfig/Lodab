@@ -25,9 +25,9 @@ Joue un son doux quand vous parlez trop fort. Pour celles et ceux qui portent un
 - **Votre niveau en direct.** L’indicateur devient rouge au-delà de la limite et un repère gris indique votre pic récent : la bonne limite est facile à trouver.
 - **Seulement quand il le faut.** Choisissez combien de temps votre voix doit rester au-dessus de la limite, d’immédiatement à 5 secondes : une toux ou un rire ne compte pas.
 - **Choisissez les appareils.** Sélectionnez le microphone à écouter et la sortie de l’alerte, ou suivez les choix par défaut de Windows.
-- **Discret.** Fermez la fenêtre : il continue d’écouter depuis la zone de notification, presque sans utiliser le processeur et avec environ 3 Mo de mémoire.
+- **Discret.** Fermez la fenêtre : il continue d’écouter depuis la zone de notification, presque sans utiliser le processeur et avec environ 5 Mo de mémoire.
 - **Démarre avec Windows,** si vous le souhaitez : directement dans la zone de notification, sans ouvrir la fenêtre.
-- **Vous signale les nouvelles versions.** Les réglages affichent votre version et un bouton qui en cherche une plus récente. Lodab n’utilise Internet que lorsque vous cliquez dessus.
+- **Se met à jour tout seul.** Une fois par jour, Lodab cherche une nouvelle version sur GitHub, vérifie le téléchargement et l’installe sans vous interrompre. Vous pouvez désactiver cela dans les réglages et utiliser le bouton à la place. Lodab n’utilise Internet pour rien d’autre.
 - **Privé.** Votre voix est seulement mesurée. Rien n’est enregistré ni envoyé.
 - **8 langues.** Anglais, allemand, espagnol, français, portugais, chinois, japonais et coréen. Il suit la langue de Windows ou celle que vous choisissez.
 
@@ -51,6 +51,7 @@ Conçu pour Windows sur x64, x86 et ARM64. Les versions x64 et x86 ont été tes
 | Jouer l’alerte sur | Par défaut de Windows |
 | Son de l’alerte | Deux notes douces |
 | Volume de l’alerte | 50 % |
+| Mise à jour automatique | Oui |
 | Démarrer avec Windows | Non |
 | Langue | Comme Windows |
 
@@ -60,10 +61,10 @@ Les réglages se trouvent dans `%APPDATA%\Lodab`. Pour supprimer Lodab, désacti
 
 | État | CPU (un cœur) | CPU (tout le PC) | Mémoire privée | Plage de travail |
 | --- | ---: | ---: | ---: | ---: |
-| Fenêtre ouverte | 1,54% | 0,38% | 51,9 MB | 59,5 MB |
-| Zone de notification | 0,44% | 0,11% | 3,1 MB | 15,6 MB |
+| Fenêtre ouverte | 3,61% | 0,90% | 55,0 MB | 67,2 MB |
+| Zone de notification | 0,30% | 0,07% | 5,4 MB | 23,9 MB |
 
-Version 1.3.0, mesurée pendant 10 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Fenêtre ouverte, l’essentiel de la mémoire revient au pilote graphique, et l’usage du processeur a varié de 0,5 % à 2,9 % d’un cœur selon les sons ambiants. Les résultats varient selon le PC. Pour mesurer chez vous, quittez Lodab et utilisez PowerShell 7 :
+Version 1.4.0, mesurée pendant 10 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Fenêtre ouverte, l’essentiel de la mémoire revient au pilote graphique, et l’usage du processeur a varié de 0,5 % à 3,6 % d’un cœur selon les sons ambiants. Les résultats varient selon le PC. Pour mesurer chez vous, quittez Lodab et utilisez PowerShell 7 :
 
 ```powershell
 cargo build --release

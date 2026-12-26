@@ -25,9 +25,9 @@ Plays a gentle sound when you speak too loudly. Made for people who wear headpho
 - **See your level live.** The meter turns red past the limit, and a gray mark shows your recent peak, so the right limit is easy to find.
 - **Only when it matters.** Choose for how long your voice has to stay above the limit, from an instant to 5 seconds, so that a cough or a laugh does not count.
 - **Choose the devices.** Pick the microphone to listen to and where the alert plays, or follow the Windows defaults.
-- **Stays out of the way.** Close the window and it keeps listening from the system tray, using almost no CPU and about 3 MB of memory.
+- **Stays out of the way.** Close the window and it keeps listening from the system tray, using almost no CPU and about 5 MB of memory.
 - **Starts with Windows,** if you want it to: straight to the system tray, without opening the window.
-- **Tells you about new versions.** The settings show your version and a button that looks for a newer one. Lodab only uses the internet when you click it.
+- **Updates itself.** Once a day, Lodab looks for a new version on GitHub, checks the download and installs it, without interrupting you. You can turn this off in the settings and use the button there instead. Lodab uses the internet for nothing else.
 - **Private.** Your voice is only measured. Nothing is recorded or sent anywhere.
 - **8 languages.** English, German, Spanish, French, Portuguese, Chinese, Japanese and Korean. It follows the language of Windows, or the one you choose.
 
@@ -51,6 +51,7 @@ Made for Windows on x64, x86 and ARM64. The x64 and x86 versions were tested on 
 | Play the alert on | Windows default |
 | Alert sound | Two soft notes |
 | Alert volume | 50% |
+| Update automatically | On |
 | Start with Windows | Off |
 | Language | Same as Windows |
 
@@ -60,10 +61,10 @@ Settings are kept in `%APPDATA%\Lodab`. To remove Lodab, turn off **Start with W
 
 | State | CPU (one core) | CPU (whole PC) | Private memory | Working set |
 | --- | ---: | ---: | ---: | ---: |
-| Window open | 1.54% | 0.38% | 51.9 MB | 59.5 MB |
-| In the tray | 0.44% | 0.11% | 3.1 MB | 15.6 MB |
+| Window open | 3.61% | 0.90% | 55.0 MB | 67.2 MB |
+| In the tray | 0.30% | 0.07% | 5.4 MB | 23.9 MB |
 
-Version 1.3.0, measured over 10 seconds in each state on an Intel Core i5-2400 with Windows 10. With the window open, most of the memory belongs to the graphics driver, and CPU use went from 0.5% to 2.9% of one core between runs, depending on the sounds around. Results vary with the PC. To measure yours, exit Lodab and use PowerShell 7:
+Version 1.4.0, measured over 10 seconds in each state on an Intel Core i5-2400 with Windows 10. With the window open, most of the memory belongs to the graphics driver, and CPU use went from 0.5% to 3.6% of one core between runs, depending on the sounds around. Results vary with the PC. To measure yours, exit Lodab and use PowerShell 7:
 
 ```powershell
 cargo build --release

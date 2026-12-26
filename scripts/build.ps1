@@ -5,6 +5,7 @@
   Needs the three Rust targets below (rustup target add) and the ARM64 build tools of Visual Studio.
   The certificate is created the first time. Its private key stays with your Windows user and
   cannot be exported. Other PCs do not know it, so there Windows still shows the usual warning.
+  A release needs all the files it makes: Lodab updates itself with what latest.json says.
 .PARAMETER Trust
   Also makes your Windows user trust the certificate. Windows asks for confirmation.
 .EXAMPLE
@@ -43,6 +44,7 @@ if ($Trust) {
 }
 
 New-Item -ItemType Directory -Force $dist | Out-Null
+$hashes = [ordered]@{}
 foreach ($target in $programs.Keys) {
     $program = Join-Path $dist $programs[$target]
     try { Copy-Item "$root\target\$target\release\lodab.exe" $program -Force }
@@ -52,5 +54,9 @@ foreach ($target in $programs.Keys) {
     if ($signature.SignerCertificate.Thumbprint -ne $cert.Thumbprint -or $signature.Status -in 'HashMismatch', 'NotSigned') {
         throw "Signing failed: $($signature.StatusMessage)"
     }
+    $hashes[$programs[$target]] = (Get-FileHash $program).Hash.ToLower()
     Write-Host "Ready: $program, signed by $($cert.Subject)"
 }
+
+$version = (Get-Item (Join-Path $dist 'Lodab.exe')).VersionInfo.ProductVersion
+[ordered]@{ version = $version; sha256 = $hashes } | ConvertTo-Json | Set-Content (Join-Path $dist 'latest.json')

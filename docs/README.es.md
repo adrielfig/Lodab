@@ -25,9 +25,9 @@ Reproduce un sonido suave cuando hablas demasiado alto. Hecho para quienes usan 
 - **Tu nivel en directo.** El medidor se pone rojo al superar el límite y una marca gris muestra tu pico reciente, así que es fácil encontrar el límite adecuado.
 - **Solo cuando importa.** Elige cuánto tiempo debe seguir tu voz por encima del límite, desde al instante hasta 5 segundos, para que una tos o una risa no cuenten.
 - **Elige los dispositivos.** Decide qué micrófono escuchar y dónde suena el aviso, o usa los predeterminados de Windows.
-- **No estorba.** Cierra la ventana y seguirá escuchando desde la bandeja del sistema, casi sin usar la CPU y con unos 3 MB de memoria.
+- **No estorba.** Cierra la ventana y seguirá escuchando desde la bandeja del sistema, casi sin usar la CPU y con unos 5 MB de memoria.
 - **Se inicia con Windows,** si quieres: directo en la bandeja del sistema, sin abrir la ventana.
-- **Te muestra si hay versiones nuevas.** En los ajustes están tu versión y un botón que busca una más reciente. Lodab solo usa internet cuando lo pulsas.
+- **Se actualiza solo.** Una vez al día, Lodab busca una versión nueva en GitHub, comprueba la descarga y la instala sin interrumpirte. Puedes desactivarlo en los ajustes y usar allí el botón. Lodab no usa internet para nada más.
 - **Privado.** Tu voz solo se mide. Nada se graba ni se envía.
 - **8 idiomas.** Inglés, alemán, español, francés, portugués, chino, japonés y coreano. Sigue el idioma de Windows o el que elijas.
 
@@ -51,6 +51,7 @@ Hecho para Windows en x64, x86 y ARM64. Las versiones x64 y x86 se probaron en W
 | Reproducir el aviso en | Predeterminado de Windows |
 | Sonido del aviso | Dos notas suaves |
 | Volumen del aviso | 50 % |
+| Actualización automática | Sí |
 | Iniciar con Windows | No |
 | Idioma | Igual que Windows |
 
@@ -60,10 +61,10 @@ La configuración se guarda en `%APPDATA%\Lodab`. Para quitar Lodab, desactiva *
 
 | Estado | CPU (un núcleo) | CPU (todo el PC) | Memoria privada | Espacio de trabajo |
 | --- | ---: | ---: | ---: | ---: |
-| Ventana abierta | 1,54% | 0,38% | 51,9 MB | 59,5 MB |
-| En la bandeja | 0,44% | 0,11% | 3,1 MB | 15,6 MB |
+| Ventana abierta | 3,61% | 0,90% | 55,0 MB | 67,2 MB |
+| En la bandeja | 0,30% | 0,07% | 5,4 MB | 23,9 MB |
 
-Versión 1.3.0, medida durante 10 segundos en cada estado en un Intel Core i5-2400 con Windows 10. Con la ventana abierta, la mayor parte de la memoria es del controlador gráfico, y el uso de CPU varió entre el 0,5 % y el 2,9 % de un núcleo según los sonidos del entorno. Los resultados varían según el PC. Para medir el tuyo, cierra Lodab y usa PowerShell 7:
+Versión 1.4.0, medida durante 10 segundos en cada estado en un Intel Core i5-2400 con Windows 10. Con la ventana abierta, la mayor parte de la memoria es del controlador gráfico, y el uso de CPU varió entre el 0,5 % y el 3,6 % de un núcleo según los sonidos del entorno. Los resultados varían según el PC. Para medir el tuyo, cierra Lodab y usa PowerShell 7:
 
 ```powershell
 cargo build --release

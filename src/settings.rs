@@ -25,6 +25,9 @@ pub struct Settings {
     pub output: Option<Device>,
     pub sound: Option<PathBuf>,
     pub language: Option<Lang>,
+    pub auto_update: bool,
+    /// When Lodab last looked for a new version by itself, in seconds since 1970.
+    pub update_checked: u64,
 }
 
 impl Default for Settings {
@@ -37,6 +40,8 @@ impl Default for Settings {
             output: None,
             sound: None,
             language: None,
+            auto_update: true,
+            update_checked: 0,
         }
     }
 }
@@ -82,6 +87,8 @@ mod tests {
             output: None,
             sound: Some(r"C:\Sons\Olá 你好.mp3".into()),
             language: Some(Lang::Portuguese),
+            auto_update: false,
+            update_checked: 1_800_000_000,
         };
         let text = serde_json::to_string(&s).unwrap();
         assert!(text.contains(r#""language":"pt-BR""#), "{text}");
@@ -91,7 +98,8 @@ mod tests {
     #[test]
     fn tolerates_broken_partial_and_out_of_range_files() {
         assert_eq!(Settings::parse("{oops"), Settings::default());
-        assert_eq!(Settings::parse(r#"{"limit": 70}"#).limit, 70.0);
+        let s = Settings::parse(r#"{"limit": 70}"#);
+        assert_eq!((s.limit, s.auto_update), (70.0, true));
         let s = Settings::parse(r#"{"limit": 900, "alert_delay": -1, "volume": -4}"#);
         assert_eq!((s.limit, s.alert_delay, s.volume), (100.0, 0.0, 0.0));
     }

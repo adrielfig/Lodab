@@ -25,9 +25,9 @@ Spielt einen sanften Ton, wenn du zu laut sprichst. Für alle, die Kopfhörer tr
 - **Dein Pegel live.** Die Anzeige wird über der Grenze rot, und eine graue Markierung zeigt deinen letzten Spitzenwert. So findest du leicht die richtige Grenze.
 - **Nur wenn es zählt.** Wähle, wie lange deine Stimme über der Grenze bleiben muss, von sofort bis 5 Sekunden. So zählt ein Husten oder Lachen nicht.
 - **Geräte frei wählbar.** Bestimme, welches Mikrofon gemessen wird und wo der Hinweis erklingt, oder folge den Windows-Standards.
-- **Bleibt im Hintergrund.** Schließe das Fenster, und Lodab misst im Infobereich weiter, fast ohne CPU-Last und mit etwa 3 MB Speicher.
+- **Bleibt im Hintergrund.** Schließe das Fenster, und Lodab misst im Infobereich weiter, fast ohne CPU-Last und mit etwa 5 MB Speicher.
 - **Startet mit Windows,** wenn du willst: direkt im Infobereich, ohne das Fenster zu öffnen.
-- **Zeigt neue Versionen.** In den Einstellungen stehen deine Version und eine Schaltfläche, die nach einer neueren sucht. Nur wenn du darauf klickst, nutzt Lodab das Internet.
+- **Aktualisiert sich selbst.** Einmal am Tag sucht Lodab auf GitHub nach einer neuen Version, prüft den Download und installiert ihn, ohne dich zu stören. Du kannst das in den Einstellungen ausschalten und dort stattdessen die Schaltfläche verwenden. Für nichts anderes nutzt Lodab das Internet.
 - **Privat.** Deine Stimme wird nur gemessen. Nichts wird aufgenommen oder gesendet.
 - **8 Sprachen.** Englisch, Deutsch, Spanisch, Französisch, Portugiesisch, Chinesisch, Japanisch und Koreanisch. Lodab folgt der Sprache von Windows oder der, die du wählst.
 
@@ -51,6 +51,7 @@ Für Windows auf x64, x86 und ARM64. Die Versionen für x64 und x86 wurden unter
 | Hinweis abspielen auf | Windows-Standard |
 | Hinweiston | Zwei sanfte Töne |
 | Lautstärke des Hinweises | 50 % |
+| Automatische Updates | An |
 | Mit Windows starten | Aus |
 | Sprache | Wie Windows |
 
@@ -60,10 +61,10 @@ Die Einstellungen liegen in `%APPDATA%\Lodab`. Um Lodab zu entfernen, schalte **
 
 | Zustand | CPU (ein Kern) | CPU (ganzer PC) | Privater Speicher | Arbeitssatz |
 | --- | ---: | ---: | ---: | ---: |
-| Fenster offen | 1,54% | 0,38% | 51,9 MB | 59,5 MB |
-| Im Infobereich | 0,44% | 0,11% | 3,1 MB | 15,6 MB |
+| Fenster offen | 3,61% | 0,90% | 55,0 MB | 67,2 MB |
+| Im Infobereich | 0,30% | 0,07% | 5,4 MB | 23,9 MB |
 
-Version 1.3.0, je Zustand 10 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Bei offenem Fenster gehört der größte Teil des Speichers dem Grafiktreiber, und die CPU-Last lag je nach Umgebungsgeräuschen zwischen 0,5 % und 2,9 % eines Kerns. Die Werte hängen vom PC ab. Um selbst zu messen, beende Lodab und verwende PowerShell 7:
+Version 1.4.0, je Zustand 10 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Bei offenem Fenster gehört der größte Teil des Speichers dem Grafiktreiber, und die CPU-Last lag je nach Umgebungsgeräuschen zwischen 0,5 % und 3,6 % eines Kerns. Die Werte hängen vom PC ab. Um selbst zu messen, beende Lodab und verwende PowerShell 7:
 
 ```powershell
 cargo build --release

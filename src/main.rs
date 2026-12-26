@@ -35,6 +35,8 @@ pub struct State {
     pub paused: bool,
     pub quitting: bool,
     pub open_window: bool,
+    /// Closing the window starts Lodab again with the window open, and not in the tray.
+    pub reopen_window: bool,
     /// Once the window is open.
     pub window: Option<Context>,
     /// From 0 to 100, or `None` while no microphone is being heard.
@@ -54,11 +56,12 @@ pub type SharedState = Arc<Mutex<State>>;
 
 fn main() {
     let start_in_tray = env::args().any(|a| a == "--tray");
+    let reopened = env::args().any(|a| a == "--reopened");
     let paused = env::args().any(|a| a == "--paused");
 
     // Only one copy runs: a second one asks the first to show its window, and leaves.
     let show_event = unsafe { CreateEventW(std::ptr::null(), 0, 0, w!("Local\\lodab-show")) };
-    if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS && !start_in_tray {
+    if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS && !start_in_tray && !reopened {
         unsafe { SetEvent(show_event) };
         return;
     }
@@ -93,22 +96,29 @@ fn run(state: SharedState, show_event: usize) -> Result<(), Box<dyn std::error::
     });
     let for_audio = state.clone();
     thread::spawn(move || audio::run(for_audio));
+    let for_update = state.clone();
+    thread::spawn(move || update::run_daily(for_update, tray_window));
 
     let mut message = MSG::default();
-    while !state.lock().unwrap().open_window && !state.lock().unwrap().quitting {
+    let stays_in_tray = |s: &State| {
+        !s.open_window && !s.quitting && !matches!(s.update, update::Update::Installed(_))
+    };
+    while stays_in_tray(&state.lock().unwrap()) {
         unsafe { GetMessageW(&mut message, std::ptr::null_mut(), 0, 0) };
         unsafe { DispatchMessageW(&message) };
     }
-    let result = if state.lock().unwrap().quitting { Ok(()) } else { show_window(&state, tray) };
+    let open_window = state.lock().unwrap().open_window;
+    let result = if open_window { show_window(&state, tray) } else { Ok(()) };
     tray.remove();
     result?;
 
     // Once a window was open, the graphics driver keeps tens of megabytes until the program ends.
-    // So closing the window starts the program again, only in the tray.
+    // So closing the window starts the program again, only in the tray. An update does the same.
     let state = state.lock().unwrap();
     if !state.quitting {
         let paused = state.paused.then_some("--paused");
-        Command::new(env::current_exe()?).arg("--tray").args(paused).spawn()?;
+        let window = if state.reopen_window { "--reopened" } else { "--tray" };
+        Command::new(env::current_exe()?).arg(window).args(paused).spawn()?;
     }
     Ok(())
 }

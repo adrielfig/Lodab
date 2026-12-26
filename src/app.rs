@@ -316,37 +316,42 @@ impl App {
 
         card(ui, |ui| {
             row(ui, &format!("{} {}", texts.version, env!("CARGO_PKG_VERSION")), |ui| {
+                use Update::*;
                 let text = match &state.update {
-                    Update::NotChecked => texts.check_updates.into(),
-                    Update::Checking => texts.checking.into(),
-                    Update::Latest => texts.latest_version.into(),
-                    Update::Available(version) => texts.download.replace("{}", version),
-                    Update::Failed => texts.check_failed.into(),
+                    NotChecked => texts.check_updates.into(),
+                    Checking => texts.checking.into(),
+                    Latest => texts.latest_version.into(),
+                    Available(version) => texts.update_to.replace("{}", version),
+                    Downloading => texts.downloading.into(),
+                    Installed(version) => texts.restart.replace("{}", version),
+                    NotInstalled(version) => texts.download.replace("{}", version),
+                    Failed => texts.check_failed.into(),
                 };
                 let mut button = Button::new(text).min_size(vec2(CONTROL_WIDTH, 0.0));
-                if matches!(state.update, Update::Available(_)) {
+                if matches!(state.update, Available(_) | Installed(_) | NotInstalled(_)) {
                     button = button.fill(GREEN);
                 }
-                let checking = matches!(state.update, Update::Checking);
-                if !ui.add_enabled(!checking, button).clicked() {
+                let busy = matches!(state.update, Checking | Downloading);
+                if !ui.add_enabled(!busy, button).clicked() {
                     return;
                 }
-                if matches!(state.update, Update::Available(_)) {
-                    let _ = Command::new("explorer").arg(update::DOWNLOAD_PAGE).spawn();
-                } else {
-                    self.check_update(ui.ctx(), state);
+                match state.update {
+                    Installed(_) => {
+                        state.reopen_window = true;
+                        ui.ctx().send_viewport_cmd(ViewportCommand::Close);
+                    }
+                    NotInstalled(_) => {
+                        let _ = Command::new("explorer").arg(update::DOWNLOAD_PAGE).spawn();
+                    }
+                    _ => {
+                        let install = settings.auto_update || matches!(state.update, Available(_));
+                        let state = self.state.clone();
+                        thread::spawn(move || update::update(&state, install));
+                    }
                 }
             });
-        });
-    }
-
-    fn check_update(&self, ctx: &Context, state: &mut State) {
-        state.update = Update::Checking;
-        let (state, ctx) = (self.state.clone(), ctx.clone());
-        thread::spawn(move || {
-            let update = update::check();
-            state.lock().unwrap().update = update;
-            ctx.request_repaint();
+            row(ui, texts.auto_update, |ui| toggle(ui, &mut settings.auto_update))
+                .on_hover_text(texts.auto_update_hint);
         });
     }
 
@@ -424,7 +429,7 @@ fn toggle(ui: &mut Ui, on: &mut bool) -> Response {
 }
 
 /// A label on the left and what it is about on the right.
-fn row(ui: &mut Ui, label: &str, control: impl FnOnce(&mut Ui)) -> Response {
+fn row<R>(ui: &mut Ui, label: &str, control: impl FnOnce(&mut Ui) -> R) -> Response {
     ui.horizontal(|ui| {
         let color = ui.visuals().widgets.inactive.text_color();
         let label = ui.label(RichText::new(label).color(color));
@@ -432,7 +437,7 @@ fn row(ui: &mut Ui, label: &str, control: impl FnOnce(&mut Ui)) -> Response {
             let size = vec2(CONTROL_WIDTH, ui.available_height());
             ui.allocate_ui_with_layout(size, Layout::left_to_right(Align::Center), |ui| {
                 ui.set_width(CONTROL_WIDTH);
-                control(ui);
+                control(ui)
             });
         });
         label
